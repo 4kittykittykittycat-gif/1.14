@@ -26,7 +26,12 @@ jobs:
           ./gradlew target_teavm_javascript:makeMainOfflineDownload
 
       - name: Build WASM-GC client bundle
-        run: ./gradlew target_teavm_wasm_gc:makeMainWasmClientBundle
+        run: |
+          cd target_teavm_wasm_gc
+          mkdir -p javascript_dist
+          sh CompileBootstrapJS.sh
+          cd ..
+          ./gradlew target_teavm_wasm_gc:makeMainWasmClientBundle
 
       - name: Upload HTML
         uses: actions/upload-artifact@v4
