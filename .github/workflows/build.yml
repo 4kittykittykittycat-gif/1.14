@@ -20,10 +20,13 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build offline download
+      - name: Build offline download (JS)
         run: |
           chmod +x gradlew
           ./gradlew target_teavm_javascript:makeMainOfflineDownload
+
+      - name: Build WASM-GC client bundle
+        run: ./gradlew target_teavm_wasm_gc:makeMainWasmClientBundle
 
       - name: Upload HTML
         uses: actions/upload-artifact@v4
@@ -40,6 +43,10 @@ jobs:
           mkdir -p build-output
           cp target_teavm_javascript/javascript/*.html build-output/
           rm -f build-output/index.html
+          ls -la target_teavm_wasm_gc/javascript_dist || true
+          for f in target_teavm_wasm_gc/javascript_dist/*.html; do
+            case "$f" in */index.html) ;; *) cp "$f" build-output/WASM_$(basename "$f") ;; esac
+          done
           ls -la build-output
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

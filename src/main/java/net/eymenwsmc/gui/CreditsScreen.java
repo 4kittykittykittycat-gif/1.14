@@ -65,11 +65,19 @@ public class CreditsScreen extends Screen {
     private void loadCredits() {
         wrappedLines.clear();
 
+        //ChromiumClient credits
+        wrappedLines.add("ChromiumClient:");
+        wrappedLines.add("Made by maz_35");
+        wrappedLines.add("Property of ChromiumClient");
+        wrappedLines.add("");
+        wrappedLines.add("~~~~~~~~~~");
+        wrappedLines.add("");
+
         //load original eagler credits
         String creditsText = EagRuntime.getResourceString("/assets/eagler/CREDITS.txt");
         if (creditsText == null || creditsText.isEmpty()) {
             wrappedLines.add("(Credits file not found)");
-            maxScroll = 0;
+            maxScroll = Math.max(0, wrappedLines.size() * LINE_HEIGHT - (textBottom - textTop));
             return;
         }
 
@@ -182,6 +190,13 @@ public class CreditsScreen extends Screen {
 
     private int getLineColor(String line) {
         String t = line.trim();
+
+        if (t.equals("ChromiumClient:")) {
+            return 0xFFAA00;
+        }
+        if (t.equals("Made by maz_35") || t.equals("Property of ChromiumClient")) {
+            return 0xFFFFFF;
+        }
 
         //color it for cool looking
         if (t.startsWith("Project Name:") || t.startsWith("Project Author:")
