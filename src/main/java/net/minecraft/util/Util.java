@@ -201,7 +201,7 @@ public class Util {
         INSTANCE;
 
         public int hashCode(Object p_hashCode_1_) {
-            return System.identityHashCode(p_hashCode_1_);
+            return p_hashCode_1_ == null ? 0 : System.identityHashCode(p_hashCode_1_);
         }
 
         public boolean equals(Object p_equals_1_, Object p_equals_2_) {

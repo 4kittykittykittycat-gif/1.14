@@ -73,7 +73,7 @@ public class WorldLoadProgressScreen extends Screen {
     public static void func_213038_a(TrackingChunkStatusListener p_213038_0_, int p_213038_1_, int p_213038_2_, int p_213038_3_, int p_213038_4_) {
         if (COLORS_FAST == null) {
             COLORS_FAST = new Object2IntOpenCustomHashMap<>(COLORS.size(), Util.identityHashStrategy());
-            COLORS_FAST.put(null, NULL_STATUS_COLOR);
+            // null keys are handled in the loop; identity-hashing null crashes under TeaVM
             COLORS.object2IntEntrySet()
                     .forEach(entry -> COLORS_FAST.put(entry.getKey(), entry.getIntValue() | -16777216));
         }
@@ -121,7 +121,7 @@ public class WorldLoadProgressScreen extends Screen {
                 if (previousStatus == chunkstatus) {
                     color = previousColor;
                 } else {
-                    color = COLORS_FAST.getInt(chunkstatus);
+                    color = chunkstatus == null ? NULL_STATUS_COLOR : COLORS_FAST.getInt(chunkstatus);
 
                     previousStatus = chunkstatus;
                     previousColor = color;
