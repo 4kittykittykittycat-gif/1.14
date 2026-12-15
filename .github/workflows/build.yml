@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
   push:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,3 +33,16 @@ jobs:
             target_teavm_javascript/javascript/*.html
             target_teavm_javascript/javascript/classes.js
             target_teavm_javascript/javascript/assets.epk
+
+      - name: Commit HTML back to this branch
+        if: github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
+        run: |
+          mkdir -p build-output
+          cp target_teavm_javascript/javascript/*.html build-output/
+          rm -f build-output/index.html
+          ls -la build-output
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f build-output
+          git commit -m "Add built offline HTML [skip ci]" || echo "nothing to commit"
+          git push
