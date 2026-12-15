@@ -85,6 +85,7 @@ public abstract class MinecraftServer extends RecursiveEventLoop<TickDelayedTask
     private final List<Runnable> tickables = Lists.newArrayList();
     private final DebugProfiler profiler = new DebugProfiler(this::getTickCounter);
     private final NetworkSystem networkSystem;
+    public static final int SPAWN_TICKET_RADIUS = 5;
     protected final IChunkStatusListenerFactory chunkStatusListenerFactory;
     private final ServerStatusResponse statusResponse = new ServerStatusResponse();
     private final Random random = new Random();
@@ -282,7 +283,7 @@ public abstract class MinecraftServer extends RecursiveEventLoop<TickDelayedTask
         }
 
         this.loadDataPacks(savehandler.getWorldDirectory(), worldinfo);
-        IChunkStatusListener ichunkstatuslistener = this.chunkStatusListenerFactory.create(11);
+        IChunkStatusListener ichunkstatuslistener = this.chunkStatusListenerFactory.create(SPAWN_TICKET_RADIUS);
         this.loadWorlds(savehandler, worldinfo, worldsettings, ichunkstatuslistener);
         this.setDifficultyForAllWorlds(this.getDifficulty(), true);
         this.loadInitialChunks(ichunkstatuslistener);
@@ -377,9 +378,12 @@ public abstract class MinecraftServer extends RecursiveEventLoop<TickDelayedTask
         ServerChunkProvider serverchunkprovider = serverworld.getChunkProvider();
         serverchunkprovider.getLightManager().func_215598_a(500);
         this.serverTime = Util.milliTime();
-        serverchunkprovider.func_217228_a(TicketType.START, new ChunkPos(blockpos), 11, Unit.INSTANCE);
+        // ChromiumClient: vanilla pre-generates a 21x21 spawn area (441 chunks) before you can join and
+        // keeps it loaded forever. Use a 9x9 area (81 chunks), which covers the default 4-chunk view.
+        serverchunkprovider.func_217228_a(TicketType.START, new ChunkPos(blockpos), SPAWN_TICKET_RADIUS, Unit.INSTANCE);
 
-        while (serverchunkprovider.func_217229_b() != 441) {
+        final int spawnChunks = (2 * SPAWN_TICKET_RADIUS - 1) * (2 * SPAWN_TICKET_RADIUS - 1);
+        while (serverchunkprovider.func_217229_b() < spawnChunks) {
             this.serverTime = Util.milliTime() + 10L;
             this.runScheduledTasks();
         }

@@ -1168,8 +1168,8 @@ public class ServerWorld extends World {
    public void setSpawnPoint(BlockPos pos) {
       ChunkPos chunkpos = new ChunkPos(new BlockPos(this.worldInfo.getSpawnX(), 0, this.worldInfo.getSpawnZ()));
       super.setSpawnPoint(pos);
-      this.getChunkProvider().func_217222_b(TicketType.START, chunkpos, 2, Unit.INSTANCE);
-      this.getChunkProvider().func_217228_a(TicketType.START, new ChunkPos(pos), 2, Unit.INSTANCE);
+      this.getChunkProvider().func_217222_b(TicketType.START, chunkpos, net.minecraft.server.MinecraftServer.SPAWN_TICKET_RADIUS, Unit.INSTANCE);
+      this.getChunkProvider().func_217228_a(TicketType.START, new ChunkPos(pos), net.minecraft.server.MinecraftServer.SPAWN_TICKET_RADIUS, Unit.INSTANCE);
    }
 
    public LongSet getForcedChunks() {

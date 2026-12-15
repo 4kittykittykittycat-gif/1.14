@@ -101,7 +101,7 @@ public class GameSettings {
    public boolean chatColor = true;
    public boolean chatLinks = true;
    public boolean chatLinksPrompt = true;
-   public boolean vsync = true;
+   public boolean vsync = false; // ChromiumClient: uncapped FPS by default (toggle in Video Settings)
    public boolean hideVideoSettingsWarning = EagRuntime.getPlatformType() == EnumPlatformType.DESKTOP;
    public boolean entityShadows = true;
    public boolean forceUnicodeFont;
@@ -837,15 +837,12 @@ printwriter.println("updatesPerFrame:" + this.updatesPerFrame);
    public int checkBadVideoSettings() {
       return hideVideoSettingsWarning ? 0
             : ((renderDistanceChunks > 6 ? GuiScreenVideoSettingsWarning.WARNING_RENDER_DISTANCE : 0)
-                  | (!vsync ? GuiScreenVideoSettingsWarning.WARNING_VSYNC : 0)
                   | (framerateLimit < 30 ? GuiScreenVideoSettingsWarning.WARNING_FRAME_LIMIT : 0));
    }
 
    public void fixBadVideoSettings() {
       if (renderDistanceChunks > 6)
          renderDistanceChunks = 4;
-      if (!vsync)
-         vsync = true;
       if (framerateLimit < 30)
          framerateLimit = 260;
    }

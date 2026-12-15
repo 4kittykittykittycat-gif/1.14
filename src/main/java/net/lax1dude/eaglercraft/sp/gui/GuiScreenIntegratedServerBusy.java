@@ -40,7 +40,7 @@ public class GuiScreenIntegratedServerBusy extends Screen {
     private long startStartTime;
     private net.minecraft.client.gui.screen.WorldLoadProgressScreen progressScreen = null;
     private net.minecraft.util.math.ChunkPos dummyCenter = new net.minecraft.util.math.ChunkPos(0, 0);
-    private net.minecraft.world.chunk.listener.TrackingChunkStatusListener dummyListener = new net.minecraft.world.chunk.listener.TrackingChunkStatusListener(11) {
+    private net.minecraft.world.chunk.listener.TrackingChunkStatusListener dummyListener = new net.minecraft.world.chunk.listener.TrackingChunkStatusListener(net.minecraft.server.MinecraftServer.SPAWN_TICKET_RADIUS) {
         @Override
         public void start(net.minecraft.util.math.ChunkPos center) {
             dummyCenter = center;

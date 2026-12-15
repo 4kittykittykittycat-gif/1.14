@@ -218,7 +218,7 @@ public class EaglerMinecraftServer extends MinecraftServer {
         }
 
         this.loadDataPacks(savehandler.getWorldDirectory(), worldinfo);
-        net.minecraft.world.chunk.listener.IChunkStatusListener ichunkstatuslistener = this.chunkStatusListenerFactory.create(11);
+        net.minecraft.world.chunk.listener.IChunkStatusListener ichunkstatuslistener = this.chunkStatusListenerFactory.create(net.minecraft.server.MinecraftServer.SPAWN_TICKET_RADIUS);
         this.loadWorlds(savehandler, worldinfo, worldsettings, ichunkstatuslistener);
         this.setDifficultyForAllWorlds(this.getDifficulty(), true);
     }
