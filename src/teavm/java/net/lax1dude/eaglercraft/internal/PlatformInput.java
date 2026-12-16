@@ -1548,13 +1548,8 @@ public class PlatformInput {
 				isOnMobilePressAnyKey = false;
 			}
 		}else {
-			if(mouseEvents.isEmpty() && keyEvents.isEmpty() && !hasBeenActiveTeaVM(false)) {
-				EarlyLoadScreen.paintEnable(PlatformOpenGL.checkVAOCapable());
-				
-				while(mouseEvents.isEmpty() && keyEvents.isEmpty()) {
-					PlatformRuntime.sleep(100);
-				}
-			}
+			// ChromiumClient: don't block startup waiting for a key press on desktop; audio is
+			// resumed on the first user input instead (see PlatformAudio.initialize)
 		}
 		hasShownPressAnyKey = true;
 	}

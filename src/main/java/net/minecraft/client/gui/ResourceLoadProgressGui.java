@@ -44,8 +44,10 @@ public class ResourceLoadProgressGui extends LoadingGui {
          this.field_212980_h = k;
       }
 
-      float f = this.field_212979_g > -1L ? (float)(k - this.field_212979_g) / 1000.0F : -1.0F;
-      float f1 = this.field_212980_h > -1L ? (float)(k - this.field_212980_h) / 500.0F : -1.0F;
+      // ChromiumClient: vanilla holds the Mojang screen ~2 s after loading finishes (1 s + 1 s fade) and
+      // 1 s when reloading resources; same animation, ~0.3 s total
+      float f = this.field_212979_g > -1L ? (float)(k - this.field_212979_g) / 150.0F : -1.0F;
+      float f1 = this.field_212980_h > -1L ? (float)(k - this.field_212980_h) / 100.0F : -1.0F;
       float f2;
       if (f >= 1.0F) {
          if (this.mc.currentScreen != null) {

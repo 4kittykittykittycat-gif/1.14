@@ -209,6 +209,13 @@ public class PlatformAudio {
         }
     }
 
+    @JSBody(params = { "ctx" }, script = "if(ctx.state !== \"suspended\") return;"
+            + "var f = function() { window.removeEventListener(\"keydown\", f, true); window.removeEventListener(\"mousedown\", f, true);"
+            + " window.removeEventListener(\"touchstart\", f, true); try { ctx.resume(); } catch(e) {} };"
+            + "window.addEventListener(\"keydown\", f, true); window.addEventListener(\"mousedown\", f, true);"
+            + " window.addEventListener(\"touchstart\", f, true);")
+    private static native void resumeOnFirstInput(AudioContext ctx);
+
     static void initialize() {
         oggSupport = false;
         loadViaAudioBufferSupport = false;
@@ -223,6 +230,8 @@ public class PlatformAudio {
             logger.error(t);
             return;
         }
+
+        resumeOnFirstInput(audioctx);
 
         detectOGGSupport();
 

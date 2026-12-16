@@ -64,29 +64,19 @@ ${classes_js}
 (function(){
 	window.eaglercraftXOpts.assetsURI = ${assets_epk};
 
-	var launchInterval = -1;
-	var launchCounter = 1;
-	var launchCountdownNumberElement = null;
-	var launchCountdownProgressElement = null;
-	var launchSkipCountdown = false;
-
-	var launchTick = function() {
-		launchCountdownNumberElement.innerText = "" + Math.floor(6.0 - launchCounter * 0.06);
-		launchCountdownProgressElement.style.width = "" + launchCounter + "%";
-		if(++launchCounter > 100 || launchSkipCountdown) {
-			clearInterval(launchInterval);
-			setTimeout(function() { document.body.removeChild(document.getElementById("launch_countdown_screen")); document.body.style.backgroundColor = "black"; main(); }, 50);
-		}
+	// ChromiumClient: launch immediately (the old 5 second "launching in..." countdown was only a wait)
+	var launched = false;
+	var launch = function() {
+		if(launched) return;
+		launched = true;
+		document.body.style.backgroundColor = "black";
+		main();
 	};
-
-	window.addEventListener("load", function() {
-		launchCountdownNumberElement = document.getElementById("launchCountdownNumber");
-		launchCountdownProgressElement = document.getElementById("launchCountdownProgress");
-		launchInterval = setInterval(launchTick, 50);
-		document.getElementById("skipCountdown").addEventListener("click", function() {
-			launchSkipCountdown = true;
-		});
-	});
+	if(document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", launch);
+	}else {
+		launch();
+	}
 })();
 </script>
 <link type="image/png" rel="shortcut icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAFiUAABYlAUlSJPAAAAR/SURBVEhLtZXZK3ZRFMYPcqXc+gv413DHxVuGIpIhkciQWaRccCNjSCkligwXSOZ5nmfv9zvn2e8+58V753sudmuvvdZ61l5r7XOc8H+GS/D19aUNkPz5+aktQH5/f//4+LBKZKuRkpUtQjCUYG5gD2T38vLy/PwsDfL9/f3Dw8PT05M0b29vnKLhCKCBT4L4gvBLBIei4//4+Hh1dUVEQutUuLu7E83FxQUGnKLBWKfQaA3S+AREVxaEOD8/Pzk50XpzcyMDcH19zdZG3N3d3dzc3Nvb01aX5pQUpQGGQJxcQpfNysoKhUIdHR1o1tbWbInYAgxIPDMzMy8vLzc3FxqOdMoRqwJK8G8ALUYIhHMiSEhIwI6CyIb0qQzC4eGhsXCc1tZWnZIEKzdQJQSXgKxfX18RCM3Z5eWlcfVAxKOjo+Pj49PTU88lTOk2NjbMsePc3t6SAfcgFdszOyMuAdeBg0CQi2lhYUHOeOLDCisN8FzcPFZXV3t7ezHY3t5GQ+6it+2xMASsKhEEWKsmRLRBBUpPvpJ/TpFKFBwKYAiITmicsbYhdHfJAltqhUCVsCQhwslmeXmZxiBQT9c0Ar9E2O3v72sYSE0N1yQArkKy0kBMXLqlZqIZHR3t6empqqqSDcBdhXEJSJ/bUc3q6uq+vj629GB9fR1WsLW1NTs7u7S0RN2locMjIyOEm5ubQ7+4uJienk4/+vv77Y1hwhLBEKhwWHitdVFfX9/Y2Gg2HuLi4owUAysrK8yCG97rh0+ApP5Q2ZycHFlPTExUVFRIBvn5+WhKSkp2dnaMKhptbW2426GgQ/rwuAQCZ1hwFayLiork9hMFBQV1dXVmE0BLS4vqw3QFB8kn4IAxoGPkYpxi4FeDmpqas7Mz4pClAgqGwD48rjY2NmacYqC0tJQ1KSlJWyE5OZkpUKkBAxZVIntAoZh04+Q48fHxPNGBgYHExMT29naj9cBodnZ2mo3jlJWVMeW2OGQck4B1amqqoaGhqamJjx2lGxwcpL0mUgR8fJhsWqJtSkoKU2SbHHUDpkhPBujd8xuQG6PJRM/Pz09PT7O1NNnZ2Tw3fgZkXVhYKCUlUhBATP+hCVyKZGky17RV0g04laayslJ6hlVeFHB4eFhKaogGd0LxtmTgE+hbhKDnPjMzgw8E3qGL2tpaBWpubjYqj2BoaEj6rq4uNATRZ0ZwCbiL6gXEzINk5vCBQJ9rMD4+rkA8QNK036uDg4Py8vLu7m680KjIBNR3zBDoWQM1g98snyB+VSoRW8C/UwR81/SvhgNj9JOTkwwVERUdRBEI0BAdLRVERkhLS8vIyEDQlrsTPTU1lVFhKxARvZgUlFLbegCf4BvIsbi4mIg4E5EogIHhiKCMtU0WUFiVy06j5fAJIDdSBDQw+PegDfBRcbOPwH4F9LuFWIIQdQNKwWqzIE0aoFUaBsw+SQuFw0uNtC9A+F4i3QNrbg3IDn+SAsHh+wYiEpeyBEMLv/cAO6KzAijxxB+Y4wisBhssJUhjEbPJf4Nw+B+JXqLW3bw+wQAAAABJRU5ErkJggg==" />
@@ -304,15 +294,6 @@ ${classes_js}
 		</script>
 	</head>
 	<body style="margin:0px;width:100%;height:100%;overflow:hidden;background-color:#0d1117;" id="game_frame">
-		<div style="margin:0px;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background-color:#0d1117;" id="launch_countdown_screen">
-			<div class="eagx_splash_panel">
-				<div class="eagx_logo">Eaglercraft</div>
-				<div class="eagx_subtitle">minecraft 1.14.4</div>
-				<div class="eagx_loader"><span class="eagx_spinner"></span><span class="eagx_countdown_text">launching in <span id="launchCountdownNumber">5</span>s</span></div>
-				<div class="eagx_countdown_track"><div id="launchCountdownProgress"></div></div>
-				<button id="skipCountdown" class="eagx_btn" autofocus>skip</button>
-				<div class="eagx_countdown_note">this file is from ${date}</div>
-			</div>
-		</div>
+		
 	</body>
 </html>

@@ -78,7 +78,7 @@ public class MainMenuScreen extends Screen {
 
     public MainMenuScreen(boolean fadeIn) {
         super(new TranslationTextComponent("narrator.screen.title"));
-        this.showFadeInAnimation = fadeIn;
+        this.showFadeInAnimation = false; // ChromiumClient: no 2 s fade-in; buttons usable immediately
         this.showTitleWronglySpelled = (double) (new Random()).nextFloat() < 1.0E-4D;
         if (!GLX.supportsOpenGL2()) {
             this.openGLWarning1 = new MainMenuScreen.WarningDisplay((new TranslationTextComponent("title.oldgl.eol.line1")).applyTextStyle(TextFormatting.RED).applyTextStyle(TextFormatting.BOLD), (new TranslationTextComponent("title.oldgl.eol.line2")).applyTextStyle(TextFormatting.RED).applyTextStyle(TextFormatting.BOLD), "https://help.mojang.com/customer/portal/articles/325948?ref=game");

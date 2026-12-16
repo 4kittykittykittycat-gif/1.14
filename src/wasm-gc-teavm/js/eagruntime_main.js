@@ -232,7 +232,22 @@ async function initializeContext() {
 		}
 	};
 	
-	if(isLikelyMobileBrowser || !navigator.userActivation || !navigator.userActivation.hasBeenActive) {
+	// ChromiumClient: on desktop, don't block startup on a "press any key" screen. Create the audio
+	// context now (browsers start it suspended until a user gesture) and resume it on first input.
+	if(!isLikelyMobileBrowser) {
+		createAudioContext();
+		if(audioCtx && audioCtx.state === "suspended") {
+			const resumeAudio = function() {
+				window.removeEventListener("keydown", /** @type {function(Event)} */ (resumeAudio), true);
+				window.removeEventListener("mousedown", /** @type {function(Event)} */ (resumeAudio), true);
+				window.removeEventListener("touchstart", /** @type {function(Event)} */ (resumeAudio), true);
+				try { audioCtx.resume(); }catch(ex) {}
+			};
+			window.addEventListener("keydown", /** @type {function(Event)} */ (resumeAudio), true);
+			window.addEventListener("mousedown", /** @type {function(Event)} */ (resumeAudio), true);
+			window.addEventListener("touchstart", /** @type {function(Event)} */ (resumeAudio), true);
+		}
+	}else if(isLikelyMobileBrowser || !navigator.userActivation || !navigator.userActivation.hasBeenActive) {
 		const pressAnyKeyImage = /** @type {HTMLElement} */ (document.createElement("div"));
 		pressAnyKeyImage.classList.add("_eaglercraftX_press_any_key_image");
 		pressAnyKeyImage.style.position = "absolute";
