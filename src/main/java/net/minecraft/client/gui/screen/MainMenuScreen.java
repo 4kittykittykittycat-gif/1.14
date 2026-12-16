@@ -63,7 +63,9 @@ public class MainMenuScreen extends Screen {
     private boolean hasCheckedForRealmsNotification;
     private int widthCopyright;
     private int widthCopyrightRest;
-    private final RenderSkybox panorama = new RenderSkybox(PANORAMA_RESOURCES);
+    // ChromiumClient: one panorama shared by every menu screen (like 26.2), so it keeps turning between screens
+    public static final RenderSkybox MENU_PANORAMA = new RenderSkybox(PANORAMA_RESOURCES);
+    private final RenderSkybox panorama = MENU_PANORAMA;
     private final boolean showFadeInAnimation;
     private long firstRenderTime;
 
@@ -250,6 +252,9 @@ public class MainMenuScreen extends Screen {
                 GlStateManager.popMatrix();
             }
 
+            // ChromiumClient: account line under the buttons, as in 26.2
+            String acct = "Current Account: " + net.lax1dude.eaglercraft.profile.EaglerProfile.getName();
+            this.drawCenteredString(this.font, acct, this.width / 2, this.height / 4 + 48 + 72 + 12 + 26, 0xB070C0 | l);
             String s = "Minecraft " + SharedConstants.getVersion().getName() + " U1 by maz_35";
 
             this.drawString(this.font, s, 2, this.height - 10, 16777215 | l);

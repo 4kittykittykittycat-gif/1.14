@@ -157,6 +157,13 @@ public abstract class AbstractList<E extends AbstractList.AbstractListEntry<E>> 
         GlStateManager.disableFog();
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferbuilder = tessellator.getBuffer();
+        final boolean chromiumMenu = this.minecraft.world == null;
+        if (chromiumMenu) {
+            // ChromiumClient: see-through list over the panorama, like 26.2
+            GlStateManager.enableBlend();
+            AbstractGui.fill(this.x0, this.y0, this.x1, this.y1, 0x66000000);
+            GlStateManager.enableTexture();
+        } else {
         this.minecraft.getTextureManager().bindTexture(AbstractGui.BACKGROUND_LOCATION);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         float f = 32.0F;
@@ -166,16 +173,33 @@ public abstract class AbstractList<E extends AbstractList.AbstractListEntry<E>> 
         bufferbuilder.pos((double) this.x1, (double) this.y0, 0.0D).tex((double) ((float) this.x1 / 32.0F), (double) ((float) (this.y0 + (int) this.getScrollAmount()) / 32.0F)).color(32, 32, 32, 255).endVertex();
         bufferbuilder.pos((double) this.x0, (double) this.y0, 0.0D).tex((double) ((float) this.x0 / 32.0F), (double) ((float) (this.y0 + (int) this.getScrollAmount()) / 32.0F)).color(32, 32, 32, 255).endVertex();
         tessellator.draw();
+        }
         int k = this.getRowLeft();
         int l = this.y0 + 4 - (int) this.getScrollAmount();
         if (this.renderHeader) {
             this.renderHeader(k, l, tessellator);
         }
 
+        if (chromiumMenu) {
+            // rows are clipped to the list (no dirt strips above and below to hide them)
+            double sc = this.minecraft.mainWindow.getGuiScaleFactor();
+            int fbh = this.minecraft.mainWindow.getFramebufferHeight();
+            GlStateManager.enableScissorTest();
+            GlStateManager.scissor((int) (this.x0 * sc), (int) (fbh - this.y1 * sc), (int) ((this.x1 - this.x0) * sc), (int) ((this.y1 - this.y0) * sc));
+            this.renderList(k, l, p_render_1_, p_render_2_, p_render_3_);
+            GlStateManager.disableScissorTest();
+        } else {
         this.renderList(k, l, p_render_1_, p_render_2_, p_render_3_);
+        }
         GlStateManager.disableDepthTest();
+        if (chromiumMenu) {
+            AbstractGui.fill(this.x0, this.y0 - 1, this.x1, this.y0, 0x40FFFFFF);
+            AbstractGui.fill(this.x0, this.y1, this.x1, this.y1 + 1, 0x40FFFFFF);
+            GlStateManager.disableDepthTest();
+        } else {
         this.renderHoleBackground(0, this.y0, 255, 255);
         this.renderHoleBackground(this.y1, this.height, 255, 255);
+        }
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE);
         GlStateManager.disableAlphaTest();

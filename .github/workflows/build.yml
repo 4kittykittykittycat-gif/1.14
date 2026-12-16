@@ -41,6 +41,9 @@ jobs:
           for f in target_teavm_wasm_gc/javascript_dist/*.html; do
             case "$f" in */index.html) ;; *) cp "$f" /tmp/out/WASM_$(basename "$f") ;; esac
           done
+          for f in /tmp/out/*.html; do
+            case "$f" in */WASM_*) python3 chromium/inject.py "$f" --wisp ;; *) python3 chromium/inject.py "$f" ;; esac
+          done
           ls -la /tmp/out
           cd /tmp/out
           git init -q -b builds

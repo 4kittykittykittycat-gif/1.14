@@ -33,6 +33,46 @@ public class ServerSelectionList extends ExtendedList<ServerSelectionList.Entry>
     private final MultiplayerScreen owner;
     private final List<ServerSelectionList.NormalEntry> serverListInternet = Lists.newArrayList();
     private final ServerSelectionList.Entry lanScanEntry = new ServerSelectionList.LanScanEntry();
+    // ChromiumClient: Top Servers from Chromium Panel (chromiumclient.com/api/servers); they can't be moved, edited or deleted
+    private final List<ServerSelectionList.NormalEntry> chromiumTopServers = Lists.newArrayList();
+    private String chromiumTopKey = null;
+    private final ServerSelectionList.Entry topServersHeader = new ServerSelectionList.HeaderEntry("Top Servers");
+    private final ServerSelectionList.Entry yourServersHeader = new ServerSelectionList.HeaderEntry("Your Servers");
+
+    private boolean chromium$loadTopServers() {
+        List<String[]> list = chromium.ChromiumNet.topServers();
+        StringBuilder k = new StringBuilder();
+        for (String[] t : list) {
+            k.append(t[0]).append('\u0001').append(t[1]).append('\u0002');
+        }
+        String key = k.toString();
+        if (key.equals(this.chromiumTopKey)) return false;
+        this.chromiumTopKey = key;
+        this.chromiumTopServers.clear();
+        for (String[] t : list) {
+            String addr = t[1];
+            String lc = addr.toLowerCase();
+            if (!lc.startsWith("ws://") && !lc.startsWith("wss://") && !lc.startsWith("java://")) {
+                addr = "java://" + addr;
+            }
+            ServerData d = new ServerData(t[0], addr, false);
+            ServerSelectionList.NormalEntry e = new ServerSelectionList.NormalEntry(this.owner, d);
+            e.top = true;
+            this.chromiumTopServers.add(e);
+        }
+        return true;
+    }
+
+    /** Called every tick by the screen: shows the Top Servers as soon as the site answers. */
+    public void chromium$tick() {
+        if (this.chromium$loadTopServers()) {
+            ServerSelectionList.Entry sel = this.getSelected();
+            this.func_195094_h();
+            if (sel != null && this.children().contains(sel)) {
+                super.setSelected(sel);
+            }
+        }
+    }
 
     public ServerSelectionList(MultiplayerScreen ownerIn, Minecraft mcIn, int widthIn, int heightIn, int topIn, int bottomIn, int slotHeightIn) {
         super(mcIn, widthIn, heightIn, topIn, bottomIn, slotHeightIn);
@@ -41,6 +81,12 @@ public class ServerSelectionList extends ExtendedList<ServerSelectionList.Entry>
 
     private void func_195094_h() {
         this.clearEntries();
+        if (this.chromiumTopKey == null) this.chromium$loadTopServers();
+        if (!this.chromiumTopServers.isEmpty()) {
+            this.addEntry(this.topServersHeader);
+            this.chromiumTopServers.forEach(this::addEntry);
+            if (!this.serverListInternet.isEmpty()) this.addEntry(this.yourServersHeader);
+        }
         this.serverListInternet.forEach(this::addEntry);
         this.addEntry(this.lanScanEntry);
     }
@@ -58,7 +104,7 @@ public class ServerSelectionList extends ExtendedList<ServerSelectionList.Entry>
         int j = MathHelper.clamp(i + p_moveSelection_1_, 0, this.getItemCount() - 1);
         ServerSelectionList.Entry serverselectionlist$entry = this.children().get(j);
         super.setSelected(serverselectionlist$entry);
-        if (serverselectionlist$entry instanceof ServerSelectionList.LanScanEntry) {
+        if (serverselectionlist$entry instanceof ServerSelectionList.LanScanEntry || serverselectionlist$entry instanceof ServerSelectionList.HeaderEntry) {
             if (p_moveSelection_1_ <= 0 || j != this.getItemCount() - 1) {
                 if (p_moveSelection_1_ >= 0 || j != 0) {
                     this.moveSelection(p_moveSelection_1_);
@@ -97,6 +143,26 @@ public class ServerSelectionList extends ExtendedList<ServerSelectionList.Entry>
     }
 
     @OnlyIn(Dist.CLIENT)
+    public static class HeaderEntry extends ServerSelectionList.Entry {
+        private final Minecraft mc = Minecraft.getInstance();
+        private final String text;
+
+        public HeaderEntry(String text) {
+            this.text = text;
+        }
+
+        public void render(int p_render_1_, int p_render_2_, int p_render_3_, int p_render_4_, int p_render_5_, int p_render_6_, int p_render_7_, boolean p_render_8_, float p_render_9_) {
+            int y = p_render_2_ + p_render_5_ / 2 - 4;
+            String s = "\u00a7e\u00a7l" + this.text;
+            this.mc.fontRenderer.drawStringWithShadow(s, (float) (this.mc.currentScreen.width / 2 - this.mc.fontRenderer.getStringWidth(s) / 2), (float) y, 16777215);
+        }
+
+        public boolean mouseClicked(double x, double y, int button) {
+            return false;
+        }
+    }
+
+    @OnlyIn(Dist.CLIENT)
     public static class LanScanEntry extends ServerSelectionList.Entry {
         private final Minecraft mc = Minecraft.getInstance();
 
@@ -130,6 +196,11 @@ public class ServerSelectionList extends ExtendedList<ServerSelectionList.Entry>
         private String lastIconB64;
         private DynamicTexture icon;
         private long lastClickTime;
+        boolean top;
+
+        public boolean isTopServer() {
+            return this.top;
+        }
 
         protected NormalEntry(MultiplayerScreen p_i50669_2_, ServerData p_i50669_3_) {
             this.owner = p_i50669_2_;
@@ -223,6 +294,12 @@ public class ServerSelectionList extends ExtendedList<ServerSelectionList.Entry>
                 this.owner.setHoveringText(s);
             }
 
+            if (this.top) {
+                // Top Server badge, no move arrows
+                String badge = "\u00a76[TOP]";
+                this.mc.fontRenderer.drawStringWithShadow(badge, (float) (p_render_3_ + 32 + 3 + this.mc.fontRenderer.getStringWidth(this.server.serverName) + 4), (float) (p_render_2_ + 1), 16777215);
+            }
+            p_render_1_ = this.top ? -1 : ServerSelectionList.this.serverListInternet.indexOf(this);
             if (this.mc.gameSettings.touchscreen || p_render_8_) {
                 this.mc.getTextureManager().bindTexture(ServerSelectionList.field_214360_d);
                 AbstractGui.fill(p_render_3_, p_render_2_, p_render_3_ + 32, p_render_2_ + 32, -1601138544);
@@ -237,7 +314,7 @@ public class ServerSelectionList extends ExtendedList<ServerSelectionList.Entry>
                     }
                 }
 
-                if (p_render_1_ > 0) {
+                if (!this.top && p_render_1_ > 0) {
                     if (k1 < 16 && l1 < 16) {
                         AbstractGui.blit(p_render_3_, p_render_2_, 96.0F, 32.0F, 32, 32, 256, 256);
                     } else {
@@ -245,7 +322,7 @@ public class ServerSelectionList extends ExtendedList<ServerSelectionList.Entry>
                     }
                 }
 
-                if (p_render_1_ < this.owner.getServerList().countServers() - 1) {
+                if (!this.top && p_render_1_ >= 0 && p_render_1_ < this.owner.getServerList().countServers() - 1) {
                     if (k1 < 16 && l1 > 16) {
                         AbstractGui.blit(p_render_3_, p_render_2_, 64.0F, 32.0F, 32, 32, 256, 256);
                     } else {
@@ -303,14 +380,20 @@ public class ServerSelectionList extends ExtendedList<ServerSelectionList.Entry>
         public boolean mouseClicked(double p_mouseClicked_1_, double p_mouseClicked_3_, int p_mouseClicked_5_) {
             double d0 = p_mouseClicked_1_ - (double) ServerSelectionList.this.getRowLeft();
             double d1 = p_mouseClicked_3_ - (double) ServerSelectionList.this.getRowTop(ServerSelectionList.this.children().indexOf(this));
-            if (d0 <= 32.0D) {
+            if (d0 <= 32.0D && this.top) {
+                if (d0 < 32.0D && d0 > 16.0D && this.canJoin()) {
+                    this.owner.func_214287_a(this);
+                    this.owner.connectToSelected();
+                    return true;
+                }
+            } else if (d0 <= 32.0D) {
                 if (d0 < 32.0D && d0 > 16.0D && this.canJoin()) {
                     this.owner.func_214287_a(this);
                     this.owner.connectToSelected();
                     return true;
                 }
 
-                int i = this.owner.serverListSelector.children().indexOf(this);
+                int i = ServerSelectionList.this.serverListInternet.indexOf(this);
                 if (d0 < 16.0D && d1 < 16.0D && i > 0) {
                     int k = Screen.hasShiftDown() ? 0 : i - 1;
                     this.owner.getServerList().swapServers(i, k);

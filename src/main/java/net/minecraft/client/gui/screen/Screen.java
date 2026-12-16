@@ -537,9 +537,30 @@ public abstract class Screen extends FocusableGui implements IRenderable {
                 GlStateManager.popMatrix();
             }
         } else {
-            this.renderDirtBackground(p_renderBackground_1_);
+            this.chromium$renderMenuBackground();
         }
 
+    }
+
+    // ChromiumClient: menus outside a world show the turning panorama with a dark tint (the 26.2 look), not dirt
+    private static long chromium$lastPanoramaFrame = -1L;
+
+    public void chromium$renderMenuBackground() {
+        GlStateManager.disableLighting();
+        GlStateManager.disableFog();
+        GlStateManager.enableTexture();
+        GlStateManager.enableAlphaTest();
+        GlStateManager.enableBlend();
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        fill(0, 0, this.width, this.height, -16777216);
+        long frame = net.minecraft.util.Util.milliTime();
+        float delta = chromium$lastPanoramaFrame < 0L ? 0.0F : Math.min(5.0F, (float) (frame - chromium$lastPanoramaFrame) / 50.0F);
+        chromium$lastPanoramaFrame = frame;
+        MainMenuScreen.MENU_PANORAMA.render(delta, 1.0F);
+        GlStateManager.enableBlend();
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        fill(0, 0, this.width, this.height, 0x78000000);
     }
 
     public void renderDirtBackground(int p_renderDirtBackground_1_) {

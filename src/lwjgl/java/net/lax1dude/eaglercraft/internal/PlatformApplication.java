@@ -326,4 +326,8 @@ public class PlatformApplication {
 
     }
 
+
+	public static String chromiumCall(String fn, String arg) {
+		return null;
+	}
 }
