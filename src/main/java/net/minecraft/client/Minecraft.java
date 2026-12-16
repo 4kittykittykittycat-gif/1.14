@@ -446,7 +446,7 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
         this.worldRenderer = new WorldRenderer(this);
         this.resourceManager.addReloadListener(this.worldRenderer);
         this.populateSearchTreeManager();
-        this.currentScreen = new GuiScreenEditProfile(new NoticeScreen("This port was NOT made by LAX1DUDE. Please keep your game updated for a better experience!",new MainMenuScreen()));
+        this.currentScreen = (new NoticeScreen("This port was NOT made by LAX1DUDE. Please keep your game updated for a better experience!",new MainMenuScreen()));
         this.resourceManager.addReloadListener(this.searchTreeManager);
         GlStateManager.viewport(0, 0, this.mainWindow.getFramebufferWidth(), this.mainWindow.getFramebufferHeight());
         this.particles = new ParticleManager(this.world, this.textureManager);
@@ -477,7 +477,8 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
         if (this.serverName != null) {
             this.displayGuiScreen(new ConnectingScreen(new MainMenuScreen(), this, this.serverName, this.serverPort));
         } else {
-            Screen mainMenuScreen = this.gameSettings.hasReadIt ? new GuiScreenEditProfile(new MainMenuScreen()) : new GuiScreenEditProfile(new NoticeScreen("This port was NOT made by LAX1DUDE. Please keep your game updated for a better experience!",new MainMenuScreen()));
+            // ChromiumClient: go straight to the title screen instead of opening Edit Profile on every launch
+            Screen mainMenuScreen = this.gameSettings.hasReadIt ? new MainMenuScreen() : (new NoticeScreen("This port was NOT made by LAX1DUDE. Please keep your game updated for a better experience!",new MainMenuScreen()));
             if (!EagRuntime.getConfiguration().isForceProfanityFilter() && !this.gameSettings.hasShownProfanityFilter) {
                 mainMenuScreen = new GuiScreenContentWarning(mainMenuScreen);
             }
