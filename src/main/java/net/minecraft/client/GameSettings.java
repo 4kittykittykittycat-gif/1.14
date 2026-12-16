@@ -67,7 +67,8 @@ public class GameSettings {
    public int framerateLimit = 260;
    public CloudOption cloudOption = CloudOption.OFF;
    public boolean fancyGraphics = false;
-   public AmbientOcclusionStatus ambientOcclusionStatus = AmbientOcclusionStatus.OFF;
+   private boolean ccSmoothLightingSeen = false;
+   public AmbientOcclusionStatus ambientOcclusionStatus = AmbientOcclusionStatus.MAX; // ChromiumClient: smooth lighting on (vanilla default)
    public List<String> resourcePacks = Lists.newArrayList();
    public List<String> incompatibleResourcePacks = Lists.newArrayList();
    public ChatVisibility chatVisibility = ChatVisibility.FULL;
@@ -472,6 +473,10 @@ if ("maxFps".equals(s1)) {
                   this.tutorialStep = TutorialSteps.byName(s2);
                }
 
+               if ("ccSmoothLightingDefault".equals(s1)) {
+                  ccSmoothLightingSeen = true;
+               }
+
                if ("ao".equals(s1)) {
                   if ("true".equals(s2)) {
                      this.ambientOcclusionStatus = AmbientOcclusionStatus.MAX;
@@ -674,6 +679,11 @@ if ("maxFps".equals(s1)) {
             }
          }
 
+         // ChromiumClient: smooth lighting used to default to OFF; switch it on once for existing settings
+         if (!ccSmoothLightingSeen) {
+            this.ambientOcclusionStatus = AmbientOcclusionStatus.MAX;
+         }
+
          KeyBinding.resetKeyBindingArrayAndHash();
          if (this.mc.getRenderManager() != null) {
             this.mc.getRenderManager().setEnableFNAWSkins(this.enableFNAWSkins);
@@ -763,6 +773,7 @@ printwriter.println("updatesPerFrame:" + this.updatesPerFrame);
           printwriter.println("difficulty:" + this.difficulty.getId());
          printwriter.println("fancyGraphics:" + this.fancyGraphics);
          printwriter.println("ao:" + this.ambientOcclusionStatus.func_216572_a());
+         printwriter.println("ccSmoothLightingDefault:1");
          printwriter.println("biomeBlendRadius:" + this.biomeBlendRadius);
          switch(this.cloudOption) {
          case FANCY:

@@ -85,7 +85,7 @@ public abstract class MinecraftServer extends RecursiveEventLoop<TickDelayedTask
     private final List<Runnable> tickables = Lists.newArrayList();
     private final DebugProfiler profiler = new DebugProfiler(this::getTickCounter);
     private final NetworkSystem networkSystem;
-    public static final int SPAWN_TICKET_RADIUS = 5;
+    public static final int SPAWN_TICKET_RADIUS = 2; // 3x3 chunks generated before join; the rest streams in
     protected final IChunkStatusListenerFactory chunkStatusListenerFactory;
     private final ServerStatusResponse statusResponse = new ServerStatusResponse();
     private final Random random = new Random();
@@ -379,7 +379,8 @@ public abstract class MinecraftServer extends RecursiveEventLoop<TickDelayedTask
         serverchunkprovider.getLightManager().func_215598_a(500);
         this.serverTime = Util.milliTime();
         // ChromiumClient: vanilla pre-generates a 21x21 spawn area (441 chunks) before you can join and
-        // keeps it loaded forever. Use a 9x9 area (81 chunks), which covers the default 4-chunk view.
+        // keeps it loaded forever. Only the 3x3 around spawn is generated up front (9 chunks); the
+        // player's view distance loads in around them right after joining.
         serverchunkprovider.func_217228_a(TicketType.START, new ChunkPos(blockpos), SPAWN_TICKET_RADIUS, Unit.INSTANCE);
 
         final int spawnChunks = (2 * SPAWN_TICKET_RADIUS - 1) * (2 * SPAWN_TICKET_RADIUS - 1);
