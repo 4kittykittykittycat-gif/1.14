@@ -244,7 +244,7 @@ public class Long2ByteOpenHashMap extends AbstractLong2ByteMap implements java.i
      */
     public byte put(final long k, final byte v) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k))) {
@@ -268,7 +268,7 @@ public class Long2ByteOpenHashMap extends AbstractLong2ByteMap implements java.i
         final byte v = ((ov).byteValue());
         final long k = ((ok).longValue());
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k))) {
@@ -320,7 +320,7 @@ public class Long2ByteOpenHashMap extends AbstractLong2ByteMap implements java.i
      */
     public byte addTo(final long k, final byte incr) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k))) {
@@ -353,7 +353,7 @@ public class Long2ByteOpenHashMap extends AbstractLong2ByteMap implements java.i
         for (; ; ) {
             pos = ((last = pos) + 1) & mask;
             while (used[pos]) {
-                slot = (int) HashCommon.murmurHash3(key[pos]) & mask;
+                slot = HashCommon.murmurHash3Low(key[pos]) & mask;
                 if (last <= pos ? last >= slot || slot > pos : last >= slot && slot > pos)
                     break;
                 pos = (pos + 1) & mask;
@@ -370,7 +370,7 @@ public class Long2ByteOpenHashMap extends AbstractLong2ByteMap implements java.i
     @SuppressWarnings("unchecked")
     public byte remove(final long k) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k))) {
@@ -388,7 +388,7 @@ public class Long2ByteOpenHashMap extends AbstractLong2ByteMap implements java.i
     public Byte remove(final Object ok) {
         final long k = ((((Long) (ok)).longValue()));
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k))) {
@@ -405,7 +405,7 @@ public class Long2ByteOpenHashMap extends AbstractLong2ByteMap implements java.i
     public Byte get(final Long ok) {
         final long k = ((ok).longValue());
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k)))
@@ -418,7 +418,7 @@ public class Long2ByteOpenHashMap extends AbstractLong2ByteMap implements java.i
     @SuppressWarnings("unchecked")
     public byte get(final long k) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k)))
@@ -431,7 +431,7 @@ public class Long2ByteOpenHashMap extends AbstractLong2ByteMap implements java.i
     @SuppressWarnings("unchecked")
     public boolean containsKey(final long k) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k)))
@@ -632,7 +632,7 @@ public class Long2ByteOpenHashMap extends AbstractLong2ByteMap implements java.i
             while (!used[i])
                 i++;
             k = key[i];
-            pos = (int) HashCommon.murmurHash3(k) & newMask;
+            pos = HashCommon.murmurHash3Low(k) & newMask;
             while (newUsed[pos])
                 pos = (pos + 1) & newMask;
             newUsed[pos] = true;
@@ -724,7 +724,7 @@ public class Long2ByteOpenHashMap extends AbstractLong2ByteMap implements java.i
         for (int i = size, pos = 0; i-- != 0; ) {
             k = s.readLong();
             v = s.readByte();
-            pos = (int) HashCommon.murmurHash3(k) & mask;
+            pos = HashCommon.murmurHash3Low(k) & mask;
             while (used[pos])
                 pos = (pos + 1) & mask;
             used[pos] = true;
@@ -840,7 +840,7 @@ public class Long2ByteOpenHashMap extends AbstractLong2ByteMap implements java.i
             if (pos < 0) {
                 final long k = wrapped.getLong(-(last = --pos) - 2);
                 // The starting point.
-                int pos = (int) HashCommon.murmurHash3(k) & mask;
+                int pos = HashCommon.murmurHash3Low(k) & mask;
                 // There's always an unused entry.
                 while (used[pos]) {
                     if (((key[pos]) == (k)))
@@ -874,7 +874,7 @@ public class Long2ByteOpenHashMap extends AbstractLong2ByteMap implements java.i
             for (; ; ) {
                 pos = ((last = pos) + 1) & mask;
                 while (used[pos]) {
-                    slot = (int) HashCommon.murmurHash3(key[pos]) & mask;
+                    slot = HashCommon.murmurHash3Low(key[pos]) & mask;
                     if (last <= pos ? last >= slot || slot > pos : last >= slot && slot > pos)
                         break;
                     pos = (pos + 1) & mask;
@@ -963,7 +963,7 @@ public class Long2ByteOpenHashMap extends AbstractLong2ByteMap implements java.i
             final Map.Entry<Long, Byte> e = (Map.Entry<Long, Byte>) o;
             final long k = ((e.getKey()).longValue());
             // The starting point.
-            int pos = (int) HashCommon.murmurHash3(k) & mask;
+            int pos = HashCommon.murmurHash3Low(k) & mask;
             // There's always an unused entry.
             while (used[pos]) {
                 if (((key[pos]) == (k)))
@@ -980,7 +980,7 @@ public class Long2ByteOpenHashMap extends AbstractLong2ByteMap implements java.i
             final Map.Entry<Long, Byte> e = (Map.Entry<Long, Byte>) o;
             final long k = ((e.getKey()).longValue());
             // The starting point.
-            int pos = (int) HashCommon.murmurHash3(k) & mask;
+            int pos = HashCommon.murmurHash3Low(k) & mask;
             // There's always an unused entry.
             while (used[pos]) {
                 if (((key[pos]) == (k))) {

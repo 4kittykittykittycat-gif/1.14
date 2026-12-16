@@ -280,7 +280,7 @@ public class LongOpenHashSet extends AbstractLongSet implements java.io.Serializ
      */
     public boolean add(final long k) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k)))
@@ -309,7 +309,7 @@ public class LongOpenHashSet extends AbstractLongSet implements java.io.Serializ
         for (; ; ) {
             pos = ((last = pos) + 1) & mask;
             while (used[pos]) {
-                slot = (int) HashCommon.murmurHash3(key[pos]) & mask;
+                slot = HashCommon.murmurHash3Low(key[pos]) & mask;
                 if (last <= pos ? last >= slot || slot > pos : last >= slot && slot > pos)
                     break;
                 pos = (pos + 1) & mask;
@@ -325,7 +325,7 @@ public class LongOpenHashSet extends AbstractLongSet implements java.io.Serializ
     @SuppressWarnings("unchecked")
     public boolean remove(final long k) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k))) {
@@ -343,7 +343,7 @@ public class LongOpenHashSet extends AbstractLongSet implements java.io.Serializ
     @SuppressWarnings("unchecked")
     public boolean contains(final long k) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k)))
@@ -502,7 +502,7 @@ public class LongOpenHashSet extends AbstractLongSet implements java.io.Serializ
             while (!used[i])
                 i++;
             k = key[i];
-            pos = (int) HashCommon.murmurHash3(k) & newMask;
+            pos = HashCommon.murmurHash3Low(k) & newMask;
             while (newUsed[pos])
                 pos = (pos + 1) & newMask;
             newUsed[pos] = true;
@@ -578,7 +578,7 @@ public class LongOpenHashSet extends AbstractLongSet implements java.io.Serializ
         long k;
         for (int i = size, pos = 0; i-- != 0; ) {
             k = s.readLong();
-            pos = (int) HashCommon.murmurHash3(k) & mask;
+            pos = HashCommon.murmurHash3Low(k) & mask;
             while (used[pos])
                 pos = (pos + 1) & mask;
             used[pos] = true;
@@ -662,7 +662,7 @@ public class LongOpenHashSet extends AbstractLongSet implements java.io.Serializ
             for (; ; ) {
                 pos = ((last = pos) + 1) & mask;
                 while (used[pos]) {
-                    slot = (int) HashCommon.murmurHash3(key[pos]) & mask;
+                    slot = HashCommon.murmurHash3Low(key[pos]) & mask;
                     if (last <= pos ? last >= slot || slot > pos : last >= slot && slot > pos)
                         break;
                     pos = (pos + 1) & mask;

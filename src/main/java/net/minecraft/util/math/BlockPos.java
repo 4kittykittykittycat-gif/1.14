@@ -64,16 +64,21 @@ public class BlockPos extends Vec3i {
         return pack(unpackX(pos) + dx, unpackY(pos) + dy, unpackZ(pos) + dz);
     }
 
+    // ChromiumClient: same 26/12/26-bit layout as vanilla (X at bit 38, Z at bit 12, Y at bit 0), but
+    // computed on the two 32-bit halves. Bit-for-bit identical results with far fewer 64-bit operations,
+    // which TeaVM's JavaScript backend emulates with allocations (this was hot in the light engine).
     public static int unpackX(long p_218290_0_) {
-        return (int) (p_218290_0_ << 64 - field_218293_k - NUM_X_BITS >> 64 - NUM_X_BITS);
+        return ((int) (p_218290_0_ >>> 32)) >> 6;
     }
 
     public static int unpackY(long p_218274_0_) {
-        return (int) (p_218274_0_ << 64 - NUM_Y_BITS >> 64 - NUM_Y_BITS);
+        return ((int) p_218274_0_) << 20 >> 20;
     }
 
     public static int unpackZ(long p_218282_0_) {
-        return (int) (p_218282_0_ << 64 - field_218292_j - NUM_Z_BITS >> 64 - NUM_Z_BITS);
+        int lo = (int) p_218282_0_;
+        int hi = (int) (p_218282_0_ >>> 32);
+        return ((lo >>> 12) | (hi << 20)) << 6 >> 6;
     }
 
     public static BlockPos fromLong(long p_218283_0_) {
@@ -85,11 +90,9 @@ public class BlockPos extends Vec3i {
     }
 
     public static long pack(int p_218276_0_, int p_218276_1_, int p_218276_2_) {
-        long i = 0L;
-        i = i | ((long) p_218276_0_ & X_MASK) << field_218293_k;
-        i = i | ((long) p_218276_1_ & Y_MASK) << 0;
-        i = i | ((long) p_218276_2_ & Z_MASK) << field_218292_j;
-        return i;
+        int hi = (p_218276_0_ << 6) | ((p_218276_2_ >> 20) & 0x3F);
+        int lo = (p_218276_2_ << 12) | (p_218276_1_ & 0xFFF);
+        return ((long) hi << 32) | (lo & 0xFFFFFFFFL);
     }
 
     public static long func_218288_f(long p_218288_0_) {

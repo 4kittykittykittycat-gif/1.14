@@ -291,7 +291,7 @@ public class Long2ObjectLinkedOpenHashMap<V> extends AbstractLong2ObjectSortedMa
      */
     public V put(final long k, final V v) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k))) {
@@ -324,7 +324,7 @@ public class Long2ObjectLinkedOpenHashMap<V> extends AbstractLong2ObjectSortedMa
         final V v = (ov);
         final long k = ((ok).longValue());
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k))) {
@@ -366,7 +366,7 @@ public class Long2ObjectLinkedOpenHashMap<V> extends AbstractLong2ObjectSortedMa
         for (; ; ) {
             pos = ((last = pos) + 1) & mask;
             while (used[pos]) {
-                slot = (int) HashCommon.murmurHash3(key[pos]) & mask;
+                slot = HashCommon.murmurHash3Low(key[pos]) & mask;
                 if (last <= pos ? last >= slot || slot > pos : last >= slot && slot > pos)
                     break;
                 pos = (pos + 1) & mask;
@@ -385,7 +385,7 @@ public class Long2ObjectLinkedOpenHashMap<V> extends AbstractLong2ObjectSortedMa
     @SuppressWarnings("unchecked")
     public V remove(final long k) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k))) {
@@ -404,7 +404,7 @@ public class Long2ObjectLinkedOpenHashMap<V> extends AbstractLong2ObjectSortedMa
     public V remove(final Object ok) {
         final long k = ((((Long) (ok)).longValue()));
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k))) {
@@ -515,7 +515,7 @@ public class Long2ObjectLinkedOpenHashMap<V> extends AbstractLong2ObjectSortedMa
         final boolean used[] = this.used;
         final int mask = this.mask;
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((k) == (key[pos]))) {
@@ -540,7 +540,7 @@ public class Long2ObjectLinkedOpenHashMap<V> extends AbstractLong2ObjectSortedMa
         final boolean used[] = this.used;
         final int mask = this.mask;
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((k) == (key[pos]))) {
@@ -566,7 +566,7 @@ public class Long2ObjectLinkedOpenHashMap<V> extends AbstractLong2ObjectSortedMa
         final boolean used[] = this.used;
         final int mask = this.mask;
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((k) == (key[pos]))) {
@@ -610,7 +610,7 @@ public class Long2ObjectLinkedOpenHashMap<V> extends AbstractLong2ObjectSortedMa
         final boolean used[] = this.used;
         final int mask = this.mask;
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((k) == (key[pos]))) {
@@ -643,7 +643,7 @@ public class Long2ObjectLinkedOpenHashMap<V> extends AbstractLong2ObjectSortedMa
     public V get(final Long ok) {
         final long k = ((ok).longValue());
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k)))
@@ -656,7 +656,7 @@ public class Long2ObjectLinkedOpenHashMap<V> extends AbstractLong2ObjectSortedMa
     @SuppressWarnings("unchecked")
     public V get(final long k) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k)))
@@ -669,7 +669,7 @@ public class Long2ObjectLinkedOpenHashMap<V> extends AbstractLong2ObjectSortedMa
     @SuppressWarnings("unchecked")
     public boolean containsKey(final long k) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k)))
@@ -984,7 +984,7 @@ public class Long2ObjectLinkedOpenHashMap<V> extends AbstractLong2ObjectSortedMa
         first = -1;
         for (int j = size; j-- != 0; ) {
             k = key[i];
-            pos = (int) HashCommon.murmurHash3(k) & newMask;
+            pos = HashCommon.murmurHash3Low(k) & newMask;
             while (newUsed[pos])
                 pos = (pos + 1) & newMask;
             newUsed[pos] = true;
@@ -1097,7 +1097,7 @@ public class Long2ObjectLinkedOpenHashMap<V> extends AbstractLong2ObjectSortedMa
         for (int i = size, pos = 0; i-- != 0; ) {
             k = s.readLong();
             v = (V) s.readObject();
-            pos = (int) HashCommon.murmurHash3(k) & mask;
+            pos = HashCommon.murmurHash3Low(k) & mask;
             while (used[pos])
                 pos = (pos + 1) & mask;
             used[pos] = true;
@@ -1221,7 +1221,7 @@ public class Long2ObjectLinkedOpenHashMap<V> extends AbstractLong2ObjectSortedMa
                 index = size;
             } else {
                 // The starting point.
-                int pos = (int) HashCommon.murmurHash3(from) & mask;
+                int pos = HashCommon.murmurHash3Low(from) & mask;
                 // There's always an unused entry.
                 while (used[pos]) {
                     if (((key[pos]) == (from))) {
@@ -1328,7 +1328,7 @@ public class Long2ObjectLinkedOpenHashMap<V> extends AbstractLong2ObjectSortedMa
             for (; ; ) {
                 pos = ((last = pos) + 1) & mask;
                 while (used[pos]) {
-                    slot = (int) HashCommon.murmurHash3(key[pos]) & mask;
+                    slot = HashCommon.murmurHash3Low(key[pos]) & mask;
                     if (last <= pos ? last >= slot || slot > pos : last >= slot && slot > pos)
                         break;
                     pos = (pos + 1) & mask;
@@ -1471,7 +1471,7 @@ public class Long2ObjectLinkedOpenHashMap<V> extends AbstractLong2ObjectSortedMa
             final Map.Entry<Long, V> e = (Map.Entry<Long, V>) o;
             final long k = ((e.getKey()).longValue());
             // The starting point.
-            int pos = (int) HashCommon.murmurHash3(k) & mask;
+            int pos = HashCommon.murmurHash3Low(k) & mask;
             // There's always an unused entry.
             while (used[pos]) {
                 if (((key[pos]) == (k)))
@@ -1488,7 +1488,7 @@ public class Long2ObjectLinkedOpenHashMap<V> extends AbstractLong2ObjectSortedMa
             final Map.Entry<Long, V> e = (Map.Entry<Long, V>) o;
             final long k = ((e.getKey()).longValue());
             // The starting point.
-            int pos = (int) HashCommon.murmurHash3(k) & mask;
+            int pos = HashCommon.murmurHash3Low(k) & mask;
             // There's always an unused entry.
             while (used[pos]) {
                 if (((key[pos]) == (k))) {

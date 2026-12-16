@@ -57,16 +57,20 @@ public class SectionPos extends Vec3i {
         return chunkCoord << 4;
     }
 
+    // ChromiumClient: vanilla 22/20/22-bit layout computed on 32-bit halves (bit-for-bit identical,
+    // far fewer emulated 64-bit operations under TeaVM)
     public static int extractX(long packed) {
-        return (int) (packed << 0 >> 42);
+        return ((int) (packed >>> 32)) >> 10;
     }
 
     public static int extractY(long packed) {
-        return (int) (packed << 44 >> 44);
+        return ((int) packed) << 12 >> 12;
     }
 
     public static int extractZ(long packed) {
-        return (int) (packed << 22 >> 42);
+        int lo = (int) packed;
+        int hi = (int) (packed >>> 32);
+        return ((lo >>> 20) | (hi << 12)) << 10 >> 10;
     }
 
     public int getSectionX() {
@@ -127,11 +131,9 @@ public class SectionPos extends Vec3i {
     }
 
     public static long asLong(int p_218166_0_, int p_218166_1_, int p_218166_2_) {
-        long i = 0L;
-        i = i | ((long) p_218166_0_ & 4194303L) << 42;
-        i = i | ((long) p_218166_1_ & 1048575L) << 0;
-        i = i | ((long) p_218166_2_ & 4194303L) << 20;
-        return i;
+        int hi = (p_218166_0_ << 10) | ((p_218166_2_ >> 12) & 0x3FF);
+        int lo = (p_218166_2_ << 20) | (p_218166_1_ & 0xFFFFF);
+        return ((long) hi << 32) | (lo & 0xFFFFFFFFL);
     }
 
     public long asLong() {

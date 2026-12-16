@@ -244,7 +244,7 @@ public class Long2IntOpenHashMap extends AbstractLong2IntMap implements java.io.
      */
     public int put(final long k, final int v) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k))) {
@@ -268,7 +268,7 @@ public class Long2IntOpenHashMap extends AbstractLong2IntMap implements java.io.
         final int v = ((ov).intValue());
         final long k = ((ok).longValue());
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k))) {
@@ -320,7 +320,7 @@ public class Long2IntOpenHashMap extends AbstractLong2IntMap implements java.io.
      */
     public int addTo(final long k, final int incr) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k))) {
@@ -353,7 +353,7 @@ public class Long2IntOpenHashMap extends AbstractLong2IntMap implements java.io.
         for (; ; ) {
             pos = ((last = pos) + 1) & mask;
             while (used[pos]) {
-                slot = (int) HashCommon.murmurHash3(key[pos]) & mask;
+                slot = HashCommon.murmurHash3Low(key[pos]) & mask;
                 if (last <= pos ? last >= slot || slot > pos : last >= slot && slot > pos)
                     break;
                 pos = (pos + 1) & mask;
@@ -370,7 +370,7 @@ public class Long2IntOpenHashMap extends AbstractLong2IntMap implements java.io.
     @SuppressWarnings("unchecked")
     public int remove(final long k) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k))) {
@@ -388,7 +388,7 @@ public class Long2IntOpenHashMap extends AbstractLong2IntMap implements java.io.
     public Integer remove(final Object ok) {
         final long k = ((((Long) (ok)).longValue()));
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k))) {
@@ -405,7 +405,7 @@ public class Long2IntOpenHashMap extends AbstractLong2IntMap implements java.io.
     public Integer get(final Long ok) {
         final long k = ((ok).longValue());
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k)))
@@ -418,7 +418,7 @@ public class Long2IntOpenHashMap extends AbstractLong2IntMap implements java.io.
     @SuppressWarnings("unchecked")
     public int get(final long k) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k)))
@@ -431,7 +431,7 @@ public class Long2IntOpenHashMap extends AbstractLong2IntMap implements java.io.
     @SuppressWarnings("unchecked")
     public boolean containsKey(final long k) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k)))
@@ -632,7 +632,7 @@ public class Long2IntOpenHashMap extends AbstractLong2IntMap implements java.io.
             while (!used[i])
                 i++;
             k = key[i];
-            pos = (int) HashCommon.murmurHash3(k) & newMask;
+            pos = HashCommon.murmurHash3Low(k) & newMask;
             while (newUsed[pos])
                 pos = (pos + 1) & newMask;
             newUsed[pos] = true;
@@ -724,7 +724,7 @@ public class Long2IntOpenHashMap extends AbstractLong2IntMap implements java.io.
         for (int i = size, pos = 0; i-- != 0; ) {
             k = s.readLong();
             v = s.readInt();
-            pos = (int) HashCommon.murmurHash3(k) & mask;
+            pos = HashCommon.murmurHash3Low(k) & mask;
             while (used[pos])
                 pos = (pos + 1) & mask;
             used[pos] = true;
@@ -840,7 +840,7 @@ public class Long2IntOpenHashMap extends AbstractLong2IntMap implements java.io.
             if (pos < 0) {
                 final long k = wrapped.getLong(-(last = --pos) - 2);
                 // The starting point.
-                int pos = (int) HashCommon.murmurHash3(k) & mask;
+                int pos = HashCommon.murmurHash3Low(k) & mask;
                 // There's always an unused entry.
                 while (used[pos]) {
                     if (((key[pos]) == (k)))
@@ -874,7 +874,7 @@ public class Long2IntOpenHashMap extends AbstractLong2IntMap implements java.io.
             for (; ; ) {
                 pos = ((last = pos) + 1) & mask;
                 while (used[pos]) {
-                    slot = (int) HashCommon.murmurHash3(key[pos]) & mask;
+                    slot = HashCommon.murmurHash3Low(key[pos]) & mask;
                     if (last <= pos ? last >= slot || slot > pos : last >= slot && slot > pos)
                         break;
                     pos = (pos + 1) & mask;
@@ -963,7 +963,7 @@ public class Long2IntOpenHashMap extends AbstractLong2IntMap implements java.io.
             final Map.Entry<Long, Integer> e = (Map.Entry<Long, Integer>) o;
             final long k = ((e.getKey()).longValue());
             // The starting point.
-            int pos = (int) HashCommon.murmurHash3(k) & mask;
+            int pos = HashCommon.murmurHash3Low(k) & mask;
             // There's always an unused entry.
             while (used[pos]) {
                 if (((key[pos]) == (k)))
@@ -980,7 +980,7 @@ public class Long2IntOpenHashMap extends AbstractLong2IntMap implements java.io.
             final Map.Entry<Long, Integer> e = (Map.Entry<Long, Integer>) o;
             final long k = ((e.getKey()).longValue());
             // The starting point.
-            int pos = (int) HashCommon.murmurHash3(k) & mask;
+            int pos = HashCommon.murmurHash3Low(k) & mask;
             // There's always an unused entry.
             while (used[pos]) {
                 if (((key[pos]) == (k))) {

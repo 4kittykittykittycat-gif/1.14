@@ -295,7 +295,7 @@ public class Long2LongLinkedOpenHashMap extends AbstractLong2LongSortedMap
      */
     public long put(final long k, final long v) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k))) {
@@ -328,7 +328,7 @@ public class Long2LongLinkedOpenHashMap extends AbstractLong2LongSortedMap
         final long v = ((ov).longValue());
         final long k = ((ok).longValue());
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k))) {
@@ -389,7 +389,7 @@ public class Long2LongLinkedOpenHashMap extends AbstractLong2LongSortedMap
      */
     public long addTo(final long k, final long incr) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k))) {
@@ -431,7 +431,7 @@ public class Long2LongLinkedOpenHashMap extends AbstractLong2LongSortedMap
         for (; ; ) {
             pos = ((last = pos) + 1) & mask;
             while (used[pos]) {
-                slot = (int) HashCommon.murmurHash3(key[pos]) & mask;
+                slot = HashCommon.murmurHash3Low(key[pos]) & mask;
                 if (last <= pos ? last >= slot || slot > pos : last >= slot && slot > pos)
                     break;
                 pos = (pos + 1) & mask;
@@ -449,7 +449,7 @@ public class Long2LongLinkedOpenHashMap extends AbstractLong2LongSortedMap
     @SuppressWarnings("unchecked")
     public long remove(final long k) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k))) {
@@ -468,7 +468,7 @@ public class Long2LongLinkedOpenHashMap extends AbstractLong2LongSortedMap
     public Long remove(final Object ok) {
         final long k = ((((Long) (ok)).longValue()));
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k))) {
@@ -579,7 +579,7 @@ public class Long2LongLinkedOpenHashMap extends AbstractLong2LongSortedMap
         final boolean used[] = this.used;
         final int mask = this.mask;
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((k) == (key[pos]))) {
@@ -604,7 +604,7 @@ public class Long2LongLinkedOpenHashMap extends AbstractLong2LongSortedMap
         final boolean used[] = this.used;
         final int mask = this.mask;
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((k) == (key[pos]))) {
@@ -630,7 +630,7 @@ public class Long2LongLinkedOpenHashMap extends AbstractLong2LongSortedMap
         final boolean used[] = this.used;
         final int mask = this.mask;
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((k) == (key[pos]))) {
@@ -674,7 +674,7 @@ public class Long2LongLinkedOpenHashMap extends AbstractLong2LongSortedMap
         final boolean used[] = this.used;
         final int mask = this.mask;
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((k) == (key[pos]))) {
@@ -707,7 +707,7 @@ public class Long2LongLinkedOpenHashMap extends AbstractLong2LongSortedMap
     public Long get(final Long ok) {
         final long k = ((ok).longValue());
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k)))
@@ -720,7 +720,7 @@ public class Long2LongLinkedOpenHashMap extends AbstractLong2LongSortedMap
     @SuppressWarnings("unchecked")
     public long get(final long k) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k)))
@@ -733,7 +733,7 @@ public class Long2LongLinkedOpenHashMap extends AbstractLong2LongSortedMap
     @SuppressWarnings("unchecked")
     public boolean containsKey(final long k) {
         // The starting point.
-        int pos = (int) HashCommon.murmurHash3(k) & mask;
+        int pos = HashCommon.murmurHash3Low(k) & mask;
         // There's always an unused entry.
         while (used[pos]) {
             if (((key[pos]) == (k)))
@@ -1047,7 +1047,7 @@ public class Long2LongLinkedOpenHashMap extends AbstractLong2LongSortedMap
         first = -1;
         for (int j = size; j-- != 0; ) {
             k = key[i];
-            pos = (int) HashCommon.murmurHash3(k) & newMask;
+            pos = HashCommon.murmurHash3Low(k) & newMask;
             while (newUsed[pos])
                 pos = (pos + 1) & newMask;
             newUsed[pos] = true;
@@ -1159,7 +1159,7 @@ public class Long2LongLinkedOpenHashMap extends AbstractLong2LongSortedMap
         for (int i = size, pos = 0; i-- != 0; ) {
             k = s.readLong();
             v = s.readLong();
-            pos = (int) HashCommon.murmurHash3(k) & mask;
+            pos = HashCommon.murmurHash3Low(k) & mask;
             while (used[pos])
                 pos = (pos + 1) & mask;
             used[pos] = true;
@@ -1290,7 +1290,7 @@ public class Long2LongLinkedOpenHashMap extends AbstractLong2LongSortedMap
                 index = size;
             } else {
                 // The starting point.
-                int pos = (int) HashCommon.murmurHash3(from) & mask;
+                int pos = HashCommon.murmurHash3Low(from) & mask;
                 // There's always an unused entry.
                 while (used[pos]) {
                     if (((key[pos]) == (from))) {
@@ -1397,7 +1397,7 @@ public class Long2LongLinkedOpenHashMap extends AbstractLong2LongSortedMap
             for (; ; ) {
                 pos = ((last = pos) + 1) & mask;
                 while (used[pos]) {
-                    slot = (int) HashCommon.murmurHash3(key[pos]) & mask;
+                    slot = HashCommon.murmurHash3Low(key[pos]) & mask;
                     if (last <= pos ? last >= slot || slot > pos : last >= slot && slot > pos)
                         break;
                     pos = (pos + 1) & mask;
@@ -1538,7 +1538,7 @@ public class Long2LongLinkedOpenHashMap extends AbstractLong2LongSortedMap
             final Map.Entry<Long, Long> e = (Map.Entry<Long, Long>) o;
             final long k = ((e.getKey()).longValue());
             // The starting point.
-            int pos = (int) HashCommon.murmurHash3(k) & mask;
+            int pos = HashCommon.murmurHash3Low(k) & mask;
             // There's always an unused entry.
             while (used[pos]) {
                 if (((key[pos]) == (k)))
@@ -1555,7 +1555,7 @@ public class Long2LongLinkedOpenHashMap extends AbstractLong2LongSortedMap
             final Map.Entry<Long, Long> e = (Map.Entry<Long, Long>) o;
             final long k = ((e.getKey()).longValue());
             // The starting point.
-            int pos = (int) HashCommon.murmurHash3(k) & mask;
+            int pos = HashCommon.murmurHash3Low(k) & mask;
             // There's always an unused entry.
             while (used[pos]) {
                 if (((key[pos]) == (k))) {

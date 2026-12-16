@@ -80,6 +80,47 @@ public class HashCommon {
      * @param x a long integer.
      * @return a hash value with good avalanching properties.
      */
+    /**
+     * ChromiumClient: {@code (int) murmurHash3(x)} computed on 32-bit halves. Bit-for-bit the same
+     * low word as the long version, without TeaVM's allocating 64-bit emulation (hot in light engine maps).
+     */
+    public static int murmurHash3Low(final long x) {
+        int hi = (int) (x >>> 32), lo = (int) x;
+        lo ^= hi >>> 1;
+        // (hi:lo) *= 0xff51afd7ed558ccdL
+        {
+            final int bHi = 0xff51afd7, bLo = 0xed558ccd;
+            int a48 = hi >>> 16, a32 = hi & 0xFFFF, a16 = lo >>> 16, a00 = lo & 0xFFFF;
+            int b48 = bHi >>> 16, b32 = bHi & 0xFFFF, b16 = bLo >>> 16, b00 = bLo & 0xFFFF;
+            int c48, c32, c16, c00;
+            c00 = a00 * b00; c16 = c00 >>> 16; c00 &= 0xFFFF;
+            c16 += a16 * b00; c32 = c16 >>> 16; c16 &= 0xFFFF;
+            c16 += a00 * b16; c32 += c16 >>> 16; c16 &= 0xFFFF;
+            c32 += a32 * b00; c48 = c32 >>> 16; c32 &= 0xFFFF;
+            c32 += a16 * b16; c48 += c32 >>> 16; c32 &= 0xFFFF;
+            c32 += a00 * b32; c48 += c32 >>> 16; c32 &= 0xFFFF;
+            c48 += a48 * b00 + a32 * b16 + a16 * b32 + a00 * b48; c48 &= 0xFFFF;
+            hi = (c48 << 16) | c32; lo = (c16 << 16) | c00;
+        }
+        lo ^= hi >>> 1;
+        // (hi:lo) *= 0xc4ceb9fe1a85ec53L
+        {
+            final int bHi = 0xc4ceb9fe, bLo = 0x1a85ec53;
+            int a48 = hi >>> 16, a32 = hi & 0xFFFF, a16 = lo >>> 16, a00 = lo & 0xFFFF;
+            int b48 = bHi >>> 16, b32 = bHi & 0xFFFF, b16 = bLo >>> 16, b00 = bLo & 0xFFFF;
+            int c48, c32, c16, c00;
+            c00 = a00 * b00; c16 = c00 >>> 16; c00 &= 0xFFFF;
+            c16 += a16 * b00; c32 = c16 >>> 16; c16 &= 0xFFFF;
+            c16 += a00 * b16; c32 += c16 >>> 16; c16 &= 0xFFFF;
+            c32 += a32 * b00; c48 = c32 >>> 16; c32 &= 0xFFFF;
+            c32 += a16 * b16; c48 += c32 >>> 16; c32 &= 0xFFFF;
+            c32 += a00 * b32; c48 += c32 >>> 16; c32 &= 0xFFFF;
+            c48 += a48 * b00 + a32 * b16 + a16 * b32 + a00 * b48; c48 &= 0xFFFF;
+            hi = (c48 << 16) | c32; lo = (c16 << 16) | c00;
+        }
+        return lo ^ (hi >>> 1);
+    }
+
     public final static long murmurHash3(long x) {
         x ^= x >>> 33;
         x *= 0xff51afd7ed558ccdL;
