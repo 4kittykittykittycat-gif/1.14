@@ -106,8 +106,6 @@ public class LANServerController {
 		if (isLANOpen()) {
 			PlatformWebRTC.serverLANCloseServer();
 		}
-		// Notify socials server that our online world is closed
-		NetworkHandler.closeWorld();
 	}
 
 	public static void closeLANNoKick() {

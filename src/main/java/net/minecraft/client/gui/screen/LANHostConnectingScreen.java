@@ -49,12 +49,6 @@ public class LANHostConnectingScreen extends Screen {
             if (code != null) {
                 SingleplayerServerController.configureLAN(GameType.getByName(this.gameMode), this.allowCheats);
 
-                if (isOnline) {
-                    NetworkHandler.openWorld(code, worldName);
-                    this.mc.ingameGUI.getChatGUI().printChatMessage(new StringTextComponent(
-                            TextFormatting.GREEN + "World opened online! Friends can now request to join."));
-                }
-
                 this.mc.ingameGUI.getChatGUI().printChatMessage(new StringTextComponent(
                         I18n.format("lanServer.opened")
                                 .replace("$relay$", LANServerController.getCurrentURI())

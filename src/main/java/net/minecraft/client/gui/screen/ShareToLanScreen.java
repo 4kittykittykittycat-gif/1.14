@@ -61,8 +61,6 @@ public class ShareToLanScreen extends Screen {
                 getScopeDisplayText(), (btn) -> {
             if ("OFF".equals(this.networkScope)) {
                 this.networkScope = "LAN";
-            } else if ("LAN".equals(this.networkScope)) {
-                this.networkScope = "ONLINE";
             } else {
                 this.networkScope = "OFF";
             }

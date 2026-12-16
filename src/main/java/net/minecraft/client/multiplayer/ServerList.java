@@ -18,9 +18,6 @@ public class ServerList {
    private final Minecraft mc;
    private final List<ServerData> servers = Lists.newArrayList();
 
-   private static final String WTUFF = "§c§lTUFFNET";
-   private static final String TUFFIP = "wss://tuffest.org";
-
    public ServerList(Minecraft mcIn) {
       this.mc = mcIn;
       this.loadServerList();
@@ -34,15 +31,9 @@ public class ServerList {
          if (compoundnbt != null) {
             ListNBT listnbt = compoundnbt.getList("servers", 10);
             for(int i = 0; i < listnbt.size(); ++i) {
-               ServerData data = ServerData.getServerDataFromNBTCompound(listnbt.getCompound(i));
-               if (!data.serverIP.equalsIgnoreCase(TUFFIP)) {
-                  this.servers.add(data);
-               }
+               this.servers.add(ServerData.getServerDataFromNBTCompound(listnbt.getCompound(i)));
             }
          }
-
-         ServerData sponsorServer = new ServerData(WTUFF, TUFFIP, false);
-         this.servers.add(0, sponsorServer);
 
       } catch (Exception exception) {
          LOGGER.error("Couldn't load server list", (Throwable)exception);
@@ -54,9 +45,7 @@ public class ServerList {
          ListNBT listnbt = new ListNBT();
 
          for(ServerData serverdata : this.servers) {
-            if (!serverdata.serverIP.equalsIgnoreCase(TUFFIP)) {
-               listnbt.add(serverdata.getNBTCompound());
-            }
+            listnbt.add(serverdata.getNBTCompound());
          }
 
          CompoundNBT compoundnbt = new CompoundNBT();
@@ -72,9 +61,6 @@ public class ServerList {
    }
 
    public void func_217506_a(ServerData p_217506_1_) {
-      if (p_217506_1_ != null && TUFFIP.equalsIgnoreCase(p_217506_1_.serverIP)) {
-         return;
-      }
       this.servers.remove(p_217506_1_);
    }
 
@@ -87,9 +73,6 @@ public class ServerList {
    }
 
    public void swapServers(int pos1, int pos2) {
-      if (pos1 == 0 || pos2 == 0) {
-         return;
-      }
       ServerData serverdata = this.getServerData(pos1);
       this.servers.set(pos1, this.getServerData(pos2));
       this.servers.set(pos2, serverdata);
@@ -97,9 +80,6 @@ public class ServerList {
    }
 
    public void set(int index, ServerData server) {
-      if (index == 0) {
-         return;
-      }
       this.servers.set(index, server);
    }
 

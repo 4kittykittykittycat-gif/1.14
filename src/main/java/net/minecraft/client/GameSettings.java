@@ -167,7 +167,7 @@ public class GameSettings {
     public boolean fastTileEntityRender = true;
     public boolean disableWeather = true;
     public boolean fog = true;
-    public boolean socialFeatures = true;
+    public boolean socialFeatures = false;
     public EnumScreenRecordingCodec screenRecordCodec;
     public int screenRecordFPS = ScreenRecordingController.DEFAULT_FPS;
     public int screenRecordResolution = ScreenRecordingController.DEFAULT_RESOLUTION;

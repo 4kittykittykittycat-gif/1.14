@@ -54,7 +54,7 @@ public class NetworkHandler {
     }
     
     private static IWebSocketClient webSocket;
-    private static final String SERVER_URI = "wss://git.eymenwsmc.site";
+    private static final String SERVER_URI = "";
     private static final int MAX_CONNECT_ATTEMPTS = 2;
     private static int connectAttempts = 0;
     
@@ -92,6 +92,8 @@ public class NetworkHandler {
     public static final List<SocialNotification> activeNotifications = new ArrayList<>();
 
     public static void connect() {
+        // ChromiumClient: friends/socials are removed; never connect to any socials server
+        if (true) return;
         if (webSocket != null && webSocket.isOpen()) return;
         if (isConnecting || connectAttempts >= MAX_CONNECT_ATTEMPTS) return;
 

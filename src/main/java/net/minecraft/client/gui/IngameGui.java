@@ -354,8 +354,6 @@ public class IngameGui extends AbstractGui {
          GlStateManager.disableAlphaTest();
          GlStateManager.pushMatrix();
          GlStateManager.translatef(0.0F, (float)(this.scaledHeight - 48), 0.0F);
-         this.mc.getProfiler().startSection("socials_notifications");
-         NetworkHandler.renderNotifications(this.scaledWidth, this.scaledHeight, partialTicks);
          this.mc.getProfiler().endSection();
 
          this.mc.getProfiler().startSection("chat");

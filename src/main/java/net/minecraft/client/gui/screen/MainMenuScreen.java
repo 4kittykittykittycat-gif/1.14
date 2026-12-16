@@ -87,25 +87,6 @@ public class MainMenuScreen extends Screen {
     }
 
     public void tick() {
-        NetworkHandler.tick();
-
-        if (!updateCheckRequested) {
-            if (NetworkHandler.isConnected()) {
-                NetworkHandler.requestVersionCheck();
-                updateCheckRequested = true;
-            } else if (!NetworkHandler.isConnecting) {
-                NetworkHandler.connect();
-            }
-        }
-
-        if (NetworkHandler.versionCheckDone) {
-            boolean hasUpdate = Util.checkForUpdates();
-            updateAvailable = hasUpdate;
-            updateDownloadUrl = NetworkHandler.latestDownloadUrl;
-            if (this.updateOverlay != null) {
-                this.updateOverlay.setUpdateAvailable(hasUpdate);
-            }
-        }
     }
 
     public static CompletableFuture<Void> loadAsync(TextureManager texMngr, Executor backgroundExecutor) {
@@ -173,52 +154,13 @@ public class MainMenuScreen extends Screen {
         this.addButton(new Button(this.width / 2 + 2, j + 72 + 12, 98, 20, I18n.format("Edit Profile"), (p_213094_1_) -> {
             this.mc.displayGuiScreen(new GuiScreenEditProfile(new MainMenuScreen()));
         }));
-        if (mc.gameSettings.socialFeatures) {
-            this.addButton(new ImageButton(this.width / 2 + 104, j + 72 + 12, 20, 20, 0, 0, 0, ACCESSIBILITY_TEXTURES, 16, 16, (p_213088_1_) -> {
-
-                if (!mc.gameSettings.socialFeatures) {
-                    this.mc.displayGuiScreen(new GuiSocialInfoScreen("INFO", "You have disabled social features! Enable it from Chat Settings.", this));
-                } else {
-                    this.mc.displayGuiScreen(new GuiSocialLoginScreen(this));
-                }
-
-            }, I18n.format("narrator.button.accessibility")) {
-                @Override
-                public void renderButton(int mouseX, int mouseY, float partialTicks) {
-                    MainMenuScreen.this.mc.getTextureManager().bindTexture(WIDGETS_LOCATION);
-                    GlStateManager.color4f(1.0F, 1.0F, 1.0F, this.alpha);
-                    int i = this.getYImage(this.isHovered());
-                    GlStateManager.enableBlend();
-                    GlStateManager.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
-                    GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-                    this.blit(this.x, this.y, 0, 46 + i * 20, this.width / 2, this.height);
-                    this.blit(this.x + this.width / 2, this.y, 200 - this.width / 2, 46 + i * 20, this.width / 2, this.height);
-                    MainMenuScreen.this.mc.getTextureManager().bindTexture(ACCESSIBILITY_TEXTURES);
-                    GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    int iconX = this.x + 2;
-                    int iconY = this.y + 2;
-
-                    this.blit(iconX, iconY, 0, 0, 16, 16, 16, 16);
-
-                    if (this.isHovered()) {
-                        MainMenuScreen.this.renderTooltip(I18n.format("Friends"), mouseX, mouseY);
-                    }
-                }
-            });
-        }else {
-            this.addButton(new ImageButton(this.width / 2 + 104, j + 72 + 12, 20, 20, 0, 0, 20, ACCESSIBILITY_TEXTURES1, 32, 64, (p_213088_1_) -> {
-                this.mc.displayGuiScreen(new AccessibilityScreen(this, this.mc.gameSettings));
-            }, I18n.format("narrator.button.accessibility")));
-        }
+        this.addButton(new ImageButton(this.width / 2 + 104, j + 72 + 12, 20, 20, 0, 0, 20, ACCESSIBILITY_TEXTURES1, 32, 64, (p_213088_1_) -> {
+            this.mc.displayGuiScreen(new AccessibilityScreen(this, this.mc.gameSettings));
+        }, I18n.format("narrator.button.accessibility")));
         if (this.openGLWarning1 != null) {
             this.openGLWarning1.init(j);
         }
 
-        if (this.updateOverlay == null) {
-            this.updateOverlay = new UpdateOverlay();
-        }
-        this.addButton(this.updateOverlay.getDownloadButton());
-        this.updateCheckRequested = false;
 
     }
 
@@ -308,37 +250,9 @@ public class MainMenuScreen extends Screen {
                 GlStateManager.popMatrix();
             }
 
-            String s = "Minecraft " + SharedConstants.getVersion().getName();
-            String s1 = EaglercraftVersion.projectForkName + " (" + EaglercraftVersion.projectForkVersion + ")";
-            if (this.mc.isDemo()) {
-                s = s + " Demo";
-            } else {
-                s = s + ("release".equalsIgnoreCase(this.mc.getVersionType()) ? "" : "/" + this.mc.getVersionType());
-            }
+            String s = "Minecraft " + SharedConstants.getVersion().getName() + " U1 by maz_35";
 
-            String lbl = "CREDITS.txt";
-            int w = font.getStringWidth(lbl) * 3 / 4;
-
-            int startX = this.width - w - 4;
-            int endX = this.width;
-            int startY = 0;
-            int endY = 10;
-            boolean isHovered = p_render_1_ >= startX && p_render_1_ <= endX && p_render_2_ >= startY && p_render_2_ <= endY;
-
-            if (isHovered) {
-                Mouse.showCursor(EnumCursorType.HAND);
-                fill(startX, startY, endX, endY, 0x55000099);
-            } else {
-                fill(startX, startY, endX, endY, 0x55200000);
-            }
-            GlStateManager.pushMatrix();
-            GlStateManager.translated((this.width - w - 2), 2.0f, 0.0f);
-            GlStateManager.scalef(0.75f, 0.75f, 0.75f);
-            drawString(font, lbl, 0, 0, 16777215);
-            GlStateManager.popMatrix();
-
-            this.drawString(this.font, s1, 2, this.height - 10, 16777215 | l);
-            this.drawString(this.font, s, 2, this.height - 20, 16777215 | l);
+            this.drawString(this.font, s, 2, this.height - 10, 16777215 | l);
             this.drawString(this.font, "Copyright Mojang AB. Do not distribute!", this.widthCopyrightRest, this.height - 10, 16777215 | l);
             if (p_render_1_ > this.widthCopyrightRest && p_render_1_ < this.widthCopyrightRest + this.widthCopyright && p_render_2_ > this.height - 10 && p_render_2_ < this.height) {
                 fill(this.widthCopyrightRest, this.height - 1, this.widthCopyrightRest + this.widthCopyright, this.height, 16777215 | l);
@@ -362,14 +276,6 @@ public class MainMenuScreen extends Screen {
     }
 
     public boolean mouseClicked(double p_mouseClicked_1_, double p_mouseClicked_3_, int p_mouseClicked_5_) {
-        String lbl = "CREDITS.txt";
-        int w = font.getStringWidth(lbl) * 3 / 4;
-        if (p_mouseClicked_1_ >= (this.width - w - 4) && p_mouseClicked_1_ <= this.width && p_mouseClicked_3_ >= 0 && p_mouseClicked_3_ <= 10) {
-            String resStr = EagRuntime.getResourceString("/assets/eagler/CREDITS.txt");
-            if (resStr != null) {
-                this.mc.displayGuiScreen(new CreditsScreen());
-            }
-        }
         if (super.mouseClicked(p_mouseClicked_1_, p_mouseClicked_3_, p_mouseClicked_5_)) {
             return true;
         } else if (this.openGLWarning1 != null && this.openGLWarning1.mouseClicked(p_mouseClicked_1_, p_mouseClicked_3_)) {

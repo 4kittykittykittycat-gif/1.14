@@ -64,46 +64,9 @@ public class CreditsScreen extends Screen {
 
     private void loadCredits() {
         wrappedLines.clear();
-
-        //ChromiumClient credits
-        wrappedLines.add("ChromiumClient:");
-        wrappedLines.add("Made by maz_35");
-        wrappedLines.add("Property of ChromiumClient");
-        wrappedLines.add("");
-        wrappedLines.add("~~~~~~~~~~");
-        wrappedLines.add("");
-
-        //load original eagler credits
-        String creditsText = EagRuntime.getResourceString("/assets/eagler/CREDITS.txt");
-        if (creditsText == null || creditsText.isEmpty()) {
-            wrappedLines.add("(Credits file not found)");
-            maxScroll = Math.max(0, wrappedLines.size() * LINE_HEIGHT - (textBottom - textTop));
-            return;
-        }
-
-        String[] lines = creditsText.split("\n");
-        int availWidth = textRight - textLeft;
-
-        for (String line : lines) {
-            if (line.trim().isEmpty()) {
-                wrappedLines.add("");
-                continue;
-            }
-
-            if (line.matches("^[~%#=\\-\\s]{3,}$")) {
-                wrappedLines.add(line);
-                continue;
-            }
-
-            List<String> wrapped = this.font.listFormattedStringToWidth(line, availWidth);
-            wrappedLines.addAll(wrapped);
-        }
-
-        int totalHeight = wrappedLines.size() * LINE_HEIGHT;
-        int visibleHeight = textBottom - textTop;
-        maxScroll = Math.max(0, totalHeight - visibleHeight);
-
-        scrollOffset = MathHelper.clamp(scrollOffset, 0.0F, (float) maxScroll);
+        wrappedLines.add("maz_35");
+        maxScroll = 0;
+        scrollOffset = 0.0F;
     }
 
     @Override
@@ -194,7 +157,7 @@ public class CreditsScreen extends Screen {
         if (t.equals("ChromiumClient:")) {
             return 0xFFAA00;
         }
-        if (t.equals("Made by maz_35") || t.equals("Property of ChromiumClient")) {
+        if (t.equals("maz_35")) {
             return 0xFFFFFF;
         }
 

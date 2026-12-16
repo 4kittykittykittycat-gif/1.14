@@ -174,42 +174,6 @@ public class IngameMenuScreen extends Screen {
             button1.setMessage(I18n.format("menu.disconnect"));
         }
 
-        if(mc.gameSettings.socialFeatures && mc.isSingleplayer()) {
-            this.addButton(new ImageButton(this.width / 2 - 10, this.height / 4 + 144 + -16, 20, 20,
-                    0, 0, 0, FRIENDS_TEX, 16, 16,
-                    (p) -> {
-                        this.mc.displayGuiScreen(new FriendsOverlayScreen(this));
-                    }, I18n.format("socials.friends")) {
-                @Override
-                public void renderButton(int mouseX, int mouseY, float partialTicks) {
-                    Minecraft mc = Minecraft.getInstance();
-                    mc.getTextureManager().bindTexture(WIDGETS_LOCATION);
-                    int i = this.getYImage(this.isHovered());
-                    GlStateManager.color4f(1.0F, 1.0F, 1.0F, this.alpha);
-                    GlStateManager.enableBlend();
-                    GlStateManager.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
-                    GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-                    this.blit(this.x, this.y, 0, 46 + i * 20, this.width / 2, this.height);
-                    this.blit(this.x + this.width / 2, this.y, 200 - this.width / 2, 46 + i * 20, this.width / 2, this.height);
-
-                    mc.getTextureManager().bindTexture(FRIENDS_TEX);
-                    GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    this.blit(this.x + 2, this.y + 2, 0, 0, 16, 16, 16, 16);
-
-                    if (NetworkHandler.pendingRequests.size() > 0 || NetworkHandler.pendingJoinRequests.size() > 0) {
-                        int dotX = this.x + this.width - 5;
-                        int dotY = this.y + 1;
-                        fill(dotX, dotY, dotX + 5, dotY + 5, 0xFFFF3333);
-                        fill(dotX + 1, dotY + 1, dotX + 4, dotY + 4, 0xFFFF5555);
-                    }
-
-                    if (this.isHovered()) {
-                        IngameMenuScreen.this.renderTooltip(I18n.format("socials.friends"), mouseX, mouseY);
-                    }
-                }
-            });
-        }
-
         if (!this.mc.isSingleplayer()) {
             this.addButton(notifBellButton = new net.lax1dude.eaglercraft.notifications.GuiButtonNotifBell(11, this.width - 22, this.height - 22, (btn) -> {
                 this.mc.displayGuiScreen(new net.lax1dude.eaglercraft.notifications.GuiScreenNotifications(this));
@@ -219,7 +183,6 @@ public class IngameMenuScreen extends Screen {
     }
 
     public void tick() {
-        NetworkHandler.tick();
         super.tick();
         if (this.notifBellButton != null && this.mc.player != null) {
             this.notifBellButton.setUnread(this.mc.player.connection.getNotifManager().getUnread());
