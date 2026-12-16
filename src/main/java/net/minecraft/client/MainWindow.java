@@ -129,6 +129,11 @@ public final class MainWindow implements AutoCloseable {
         Display.update();
     }
 
+    /** ChromiumClient: pass the FPS cap to Eaglercraft's browser frame pacer (0 = uncapped). */
+    public void update(boolean limitFps, int fpsLimit) {
+        Display.update(fpsLimit);
+    }
+
     public void waitFramerateLimit() {
         double d0 = this.frameEndTime + 1.0D / (double) this.getLimitFramerate();
 

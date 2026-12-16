@@ -33,28 +33,19 @@ jobs:
           cd ..
           ./gradlew target_teavm_wasm_gc:makeMainWasmClientBundle
 
-      - name: Upload HTML
-        uses: actions/upload-artifact@v4
-        with:
-          name: eaglercraft-offline-html
-          path: |
-            target_teavm_javascript/javascript/*.html
-            target_teavm_javascript/javascript/classes.js
-            target_teavm_javascript/javascript/assets.epk
-
-      - name: Commit HTML back to this branch
-        if: github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
+      - name: Publish HTML to the builds branch (replaced each time, no history growth)
         run: |
-          mkdir -p build-output
-          cp target_teavm_javascript/javascript/*.html build-output/
-          rm -f build-output/index.html
-          ls -la target_teavm_wasm_gc/javascript_dist || true
+          rm -rf /tmp/out && mkdir -p /tmp/out
+          cp target_teavm_javascript/javascript/*.html /tmp/out/
+          rm -f /tmp/out/index.html
           for f in target_teavm_wasm_gc/javascript_dist/*.html; do
-            case "$f" in */index.html) ;; *) cp "$f" build-output/WASM_$(basename "$f") ;; esac
+            case "$f" in */index.html) ;; *) cp "$f" /tmp/out/WASM_$(basename "$f") ;; esac
           done
-          ls -la build-output
+          ls -la /tmp/out
+          cd /tmp/out
+          git init -q -b builds
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -f build-output
-          git commit -m "Add built offline HTML [skip ci]" || echo "nothing to commit"
-          git push
+          git add -A
+          git commit -qm "Build of ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" builds

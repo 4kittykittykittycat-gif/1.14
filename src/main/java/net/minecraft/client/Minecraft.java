@@ -899,13 +899,10 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
 
     public void updateDisplay(boolean limitFramerate) {
         this.profiler.startSection("display_update");
-        this.mainWindow.update(this.gameSettings.fullscreen);
+        // ChromiumClient: the old waitFramerateLimit() never waited, so the Max Framerate setting and the
+        // 60 FPS menu cap did nothing; hand the limit to the browser-side frame pacer instead
+        this.mainWindow.update(this.gameSettings.fullscreen, limitFramerate && this.isFramerateLimited() ? this.getFramerateLimit() : 0);
         this.profiler.endSection();
-        if (limitFramerate && this.isFramerateLimited()) {
-            this.profiler.startSection("fpslimit_wait");
-            this.mainWindow.waitFramerateLimit();
-            this.profiler.endSection();
-        }
 
     }
 
@@ -938,6 +935,11 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
     }
 
     private int getFramerateLimit() {
+        // ChromiumClient: a paused game shows a frozen frame; redrawing it ~1000x/s (vsync off) only burns
+        // CPU/GPU and churns memory, so pause screens are capped at 60 like the title menus
+        if (this.world != null && this.currentScreen != null && this.currentScreen.isPauseScreen()) {
+            return Math.min(60, this.mainWindow.getLimitFramerate());
+        }
         return this.world != null || this.currentScreen == null && this.loadingGui == null ? this.mainWindow.getLimitFramerate() : 60;
     }
 
