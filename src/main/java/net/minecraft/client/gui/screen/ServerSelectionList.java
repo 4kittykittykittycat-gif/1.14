@@ -36,8 +36,8 @@ public class ServerSelectionList extends ExtendedList<ServerSelectionList.Entry>
     // Eaglercraft Online: Top Servers from Eaglercraft Online Panel (eaglercraft.online/api/servers); they can't be moved, edited or deleted
     private final List<ServerSelectionList.NormalEntry> eaglercraftOnlineTopServers = Lists.newArrayList();
     private String eaglercraftOnlineTopKey = null;
-    private final ServerSelectionList.Entry topServersHeader = new ServerSelectionList.HeaderEntry("Top Servers");
-    private final ServerSelectionList.Entry yourServersHeader = new ServerSelectionList.HeaderEntry("Your Servers");
+    private final ServerSelectionList.Entry topServersHeader = new ServerSelectionList.HeaderEntry("Top servers", 0xFFC54A, "Picked by Eaglercraft Online");
+    private final ServerSelectionList.Entry yourServersHeader = new ServerSelectionList.HeaderEntry("Your servers", 0xE6E6E6, null);
 
     private boolean eaglercraftOnline$loadTopServers() {
         List<String[]> list = eaglercraftonline.EaglercraftOnlineNet.topServers();
@@ -85,7 +85,8 @@ public class ServerSelectionList extends ExtendedList<ServerSelectionList.Entry>
         if (!this.eaglercraftOnlineTopServers.isEmpty()) {
             this.addEntry(this.topServersHeader);
             this.eaglercraftOnlineTopServers.forEach(this::addEntry);
-            if (!this.serverListInternet.isEmpty()) this.addEntry(this.yourServersHeader);
+            ((ServerSelectionList.HeaderEntry) this.yourServersHeader).empty = this.serverListInternet.isEmpty() ? "Servers you add show up here." : null;
+            this.addEntry(this.yourServersHeader);
         }
         this.serverListInternet.forEach(this::addEntry);
         this.addEntry(this.lanScanEntry);
@@ -146,15 +147,32 @@ public class ServerSelectionList extends ExtendedList<ServerSelectionList.Entry>
     public static class HeaderEntry extends ServerSelectionList.Entry {
         private final Minecraft mc = Minecraft.getInstance();
         private final String text;
+        private final int color;
+        private final String note;
+        String empty;
 
-        public HeaderEntry(String text) {
+        public HeaderEntry(String text, int color, String note) {
             this.text = text;
+            this.color = color;
+            this.note = note;
         }
 
+        // a section title on the left with a thin rule after it (and a short note on the right)
         public void render(int p_render_1_, int p_render_2_, int p_render_3_, int p_render_4_, int p_render_5_, int p_render_6_, int p_render_7_, boolean p_render_8_, float p_render_9_) {
-            int y = p_render_2_ + p_render_5_ / 2 - 4;
-            String s = "\u00a7e\u00a7l" + this.text;
-            this.mc.fontRenderer.drawStringWithShadow(s, (float) (this.mc.currentScreen.width / 2 - this.mc.fontRenderer.getStringWidth(s) / 2), (float) y, 16777215);
+            net.minecraft.client.gui.FontRenderer f = this.mc.fontRenderer;
+            int x = p_render_3_ + 2, right = p_render_3_ + p_render_4_ - 4;
+            int y = p_render_2_ + p_render_5_ - 14;
+            if (this.empty != null) y = p_render_2_ + 4;
+            f.drawStringWithShadow(this.text, (float) x, (float) y, this.color);
+            int lineStart = x + f.getStringWidth(this.text) + 6;
+            int lineEnd = right;
+            if (this.note != null) {
+                int nw = f.getStringWidth(this.note);
+                f.drawString(this.note, (float) (right - nw), (float) y, 0x7F7F86);
+                lineEnd = right - nw - 6;
+            }
+            if (lineEnd > lineStart) AbstractGui.fill(lineStart, y + 4, lineEnd, y + 5, 0x40FFFFFF);
+            if (this.empty != null) f.drawString(this.empty, (float) x, (float) (y + 13), 0x8A8A92);
         }
 
         public boolean mouseClicked(double x, double y, int button) {
@@ -294,11 +312,6 @@ public class ServerSelectionList extends ExtendedList<ServerSelectionList.Entry>
                 this.owner.setHoveringText(s);
             }
 
-            if (this.top) {
-                // Top Server badge, no move arrows
-                String badge = "\u00a76[TOP]";
-                this.mc.fontRenderer.drawStringWithShadow(badge, (float) (p_render_3_ + 32 + 3 + this.mc.fontRenderer.getStringWidth(this.server.serverName) + 4), (float) (p_render_2_ + 1), 16777215);
-            }
             p_render_1_ = this.top ? -1 : ServerSelectionList.this.serverListInternet.indexOf(this);
             if (this.mc.gameSettings.touchscreen || p_render_8_) {
                 this.mc.getTextureManager().bindTexture(ServerSelectionList.field_214360_d);
