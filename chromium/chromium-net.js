@@ -299,6 +299,8 @@
 		var i = String(arg).indexOf("|"), mode = String(arg).slice(0, i), addr = String(arg).slice(i + 1).trim();
 		var a = activeAcct();
 		if (!a || a.kind !== "bedrock") return "";
+		// only once the Bedrock proxy (ViaProxy) is running on the regions; until then servers ping and join as before
+		if (get("chromium.bedrockProxy") !== "on" && !window.CHROMIUM_BEDROCK_PROXY) return "";
 		var lc = addr.toLowerCase();
 		if (lc.indexOf("ws://") === 0 || lc.indexOf("wss://") === 0) return ""; // Eaglercraft servers stay as they are
 		if (lc.indexOf("java://") === 0) addr = addr.slice(7);
