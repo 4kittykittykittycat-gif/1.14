@@ -171,9 +171,10 @@
 		return { token: m.json.access_token, expires: Date.now() + (m.json.expires_in || 86400) * 1000, id: p.id, name: p.name };
 	}
 	async function bedrockFromMs(msAccess) {
-		var x = await xbl(msAccess, "http://xboxlive.com");
-		if (!x.gtg) throw new Error("No gamertag on this account.");
-		return { name: x.gtg, xuid: x.xid || "" };
+		// full current client sign-in (bedrock-auth.js): SISU, PlayFab, Minecraft services session
+		var f = await waitFetch();
+		var r = await window.bedrockSignIn(f, msAccess, {});
+		return { name: r.name, xuid: r.xuid || "" };
 	}
 	var session = { token: "", expires: 0, user: null };
 	function applyJava(j) {

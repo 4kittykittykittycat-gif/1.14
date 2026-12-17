@@ -5,7 +5,7 @@ import os, re, sys
 
 here = os.path.dirname(os.path.abspath(__file__))
 html_path = sys.argv[1]
-names = (["wispcraft.js"] if "--wisp" in sys.argv else []) + ["chromium-net.js"]
+names = (["wispcraft.js"] if "--wisp" in sys.argv else []) + ["bedrock-auth.js", "chromium-net.js"]
 tags = ""
 for n in names:
     js = open(os.path.join(here, n), encoding="utf-8").read()
