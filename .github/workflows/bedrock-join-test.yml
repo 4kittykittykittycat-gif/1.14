@@ -27,7 +27,7 @@ jobs:
           echo "CODE: $code"
           git config user.name ci; git config user.email ci@users.noreply.github.com
           git checkout --orphan ci-auth-tmp && git rm -rfq . && echo "$code" > code.txt && git add code.txt && git commit -qm "code" && git push -qf origin HEAD:refs/heads/ci-auth
-          for i in $(seq 1 120); do
+          for i in $(seq 1 175); do
             sleep 5
             t=$(curl -s -X POST https://login.live.com/oauth20_token.srf -d client_id=0000000048183522 -d grant_type=urn:ietf:params:oauth:grant-type:device_code -d device_code="$dev")
             rt=$(echo "$t" | jq -r '.refresh_token // empty')
