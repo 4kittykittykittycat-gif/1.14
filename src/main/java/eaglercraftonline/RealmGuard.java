@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
+import net.lax1dude.eaglercraft.EaglercraftUUID;
 
 import net.lax1dude.eaglercraft.crypto.SHA256Digest;
 import net.lax1dude.eaglercraft.sp.SingleplayerServerController;
@@ -36,8 +36,8 @@ public final class RealmGuard {
 	private static final int MAX_TRIES = 3;
 
 	private static boolean secure = false;
-	private static final Set<UUID> authed = new HashSet<>();
-	private static final Map<UUID, Waiting> waiting = new HashMap<>();
+	private static final Set<EaglercraftUUID> authed = new HashSet<>();
+	private static final Map<EaglercraftUUID, Waiting> waiting = new HashMap<>();
 	private static final java.util.Random random = new java.util.Random();
 
 	private static final class Waiting {
