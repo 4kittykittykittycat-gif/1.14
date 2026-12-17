@@ -32,6 +32,9 @@ import java.util.Map;
 
 public class EaglerIntegratedServerWorker {
 
+    private static final int REALM_VIEW_DISTANCE = 6;
+    private static int realmSavedViewDistance = -1;
+
     public static final Logger logger = LogManager.getLogger("EaglerIntegratedServer");
     private static final Map<String, IntegratedServerPlayerNetworkManager> openChannels = new HashMap();
     private static final IPCPacketManager packetManagerInstance = new IPCPacketManager();
@@ -261,6 +264,21 @@ public class EaglerIntegratedServerWorker {
                     break;
                 }
                 case IPCPacket17ConfigureLAN.ID: {
+                    // Eaglercraft Online Realms: while the world is shared, cap the view distance so the
+                    // browser's single-threaded server keeps up with chunk loading for every player.
+                    IPCPacket17ConfigureLAN lan = (IPCPacket17ConfigureLAN) ipc;
+                    int savedView = realmSavedViewDistance;
+                    if (lan.gamemode == 255) realmSavedViewDistance = -1;
+                    if (currentProcess != null && !isServerStopped() && currentProcess.getPlayerList() != null) {
+                        net.minecraft.server.management.PlayerList pl = currentProcess.getPlayerList();
+                        if (lan.gamemode == 255) {
+                            if (savedView > 0) pl.setViewDistance(savedView);
+                        } else {
+                            if (realmSavedViewDistance <= 0) realmSavedViewDistance = pl.getViewDistance();
+                            int capped = Math.max(3, Math.min(realmSavedViewDistance, REALM_VIEW_DISTANCE));
+                            if (capped != pl.getViewDistance()) pl.setViewDistance(capped);
+                        }
+                    }
                     break;
                 }
                 case IPCPacket18ClearPlayers.ID: {

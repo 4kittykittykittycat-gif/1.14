@@ -93,6 +93,11 @@ public final class RealmHost {
 		EaglercraftOnlineNet.call("__eaglercraftOnlineRealmStop", "");
 		hosting = false;
 		code = "";
+		restoreView();
+	}
+
+	private static void restoreView() {
+		SingleplayerServerController.sendIPCPacket(new net.lax1dude.eaglercraft.sp.ipc.IPCPacket17ConfigureLAN(255, false, new java.util.ArrayList<String>()));
 	}
 
 	private static void sendIPC(net.lax1dude.eaglercraft.sp.ipc.IPCPacketBase pkt) {
@@ -119,6 +124,7 @@ public final class RealmHost {
 					hosting = false;
 					streams.clear();
 					EaglercraftOnlineNet.call("__eaglercraftOnlineRealmStop", "");
+					restoreView();
 					return;
 				case "open": {
 					String ch = PREFIX + p[1];
