@@ -171,7 +171,7 @@ public final class RealmHost {
 			}
 		}
 		long now = System.currentTimeMillis();
-		if (now - lastInfo >= 5000L) {
+		if (!code.isEmpty() && now - lastInfo >= 5000L) { // only once the hub has answered (the tunnel is open)
 			lastInfo = now;
 			String icon = iconSent || !isPublic ? "" : worldIcon();
 			if (!icon.isEmpty()) iconSent = true;
