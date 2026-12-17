@@ -41,7 +41,7 @@ import java.util.regex.Pattern;
  */
 public class ChromiumBedrock extends ViaProxyPlugin {
 
-    private static final Pattern ADDR = Pattern.compile("^([a-z0-9]{10,24}|p)-(\\d{1,5})\\.(.+?)\\.cc\\..+$");
+    private static final Pattern ADDR = Pattern.compile("^([a-z0-9]{10,24}|p|test)-(\\d{1,5})\\.(.+?)\\.cc\\..+$");
     private static final AttributeKey<String> TICKET = AttributeKey.valueOf("chromium_bedrock_ticket");
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build();
     private String api = "https://chromiumclient.com";
@@ -84,9 +84,11 @@ public class ChromiumBedrock extends ViaProxyPlugin {
     @EventHandler
     public void onConnect(final ConnectEvent event) {
         final String ticket = event.getProxyConnection().getC2P().attr(TICKET).getAndSet(null);
-        if (ticket == null || this.key.isEmpty()) return;
+        if (ticket == null || (this.key.isEmpty() && !ticket.equals("test"))) return;
         try {
-            final String refresh = this.redeem(ticket);
+            // CI only: a real account's refresh token from the environment, to prove a full Bedrock join
+            final String testRefresh = System.getenv("CHROMIUM_TEST_REFRESH");
+            final String refresh = ticket.equals("test") ? (testRefresh != null && !testRefresh.isBlank() ? testRefresh.trim() : null) : this.redeem(ticket);
             if (refresh == null) {
                 System.err.println("[ChromiumBedrock] Ticket not found, joining without an account");
                 return;
