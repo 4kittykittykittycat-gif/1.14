@@ -58,7 +58,7 @@ public class RealmsScreen extends Screen {
 		for (String line : t.split("\n")) {
 			String[] p = line.split("\t", -1);
 			if (p.length >= 5 && !p[0].isEmpty()) {
-				Entry e = new Entry(p[0], p[1], p[2], p[3], p[4]);
+				Entry e = new Entry(p[0], p[1], p[2], p[3], p[4], p.length > 5 && "1".equals(p[5]));
 				this.list.add(e);
 				if (p[0].equals(sel)) this.list.setSelected(e);
 			}
@@ -125,9 +125,11 @@ public class RealmsScreen extends Screen {
 
 	class Entry extends ExtendedList.AbstractListEntry<Entry> {
 		final String code, version, mode, players, max;
+		final boolean secure;
 		private long lastClick;
 
-		Entry(String code, String version, String mode, String players, String max) {
+		Entry(String code, String version, String mode, String players, String max, boolean secure) {
+			this.secure = secure;
 			this.code = code;
 			this.version = version;
 			this.mode = mode;
@@ -143,7 +145,7 @@ public class RealmsScreen extends Screen {
 			GlStateManager.disableBlend();
 			mc.fontRenderer.drawString("Realm " + this.code, (float) (left + 35), (float) (top + 1), 0xFFFFFF);
 			mc.fontRenderer.drawString("\u00a77" + this.version + "  \u00b7  " + modeName(this.mode), (float) (left + 35), (float) (top + 12), 0xFFFFFF);
-			mc.fontRenderer.drawString("\u00a78Join with code " + this.code, (float) (left + 35), (float) (top + 23), 0xFFFFFF);
+			mc.fontRenderer.drawString((this.secure ? "\u00a7aSecure \u00a78\u00b7 " : "\u00a76Not secure \u00a78\u00b7 ") + "\u00a78Join with code " + this.code, (float) (left + 35), (float) (top + 23), 0xFFFFFF);
 			String pl = "\u00a77" + this.players + "\u00a78/\u00a77" + this.max;
 			mc.fontRenderer.drawString(pl, (float) (left + width - 15 - mc.fontRenderer.getStringWidth(pl)), (float) (top + 1), 0xFFFFFF);
 			AbstractGui.fill(left + width - 12, top + 3, left + width - 10, top + 8, 0xFF55FF55);

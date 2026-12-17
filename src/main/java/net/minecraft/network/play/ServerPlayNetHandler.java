@@ -106,6 +106,7 @@ public class ServerPlayNetHandler implements IServerPlayNetHandler {
     }
 
     public void tick() {
+        eaglercraftonline.RealmGuard.tick(this);
         this.captureCurrentPosition();
         this.player.playerTick();
         this.player.setPositionAndRotation(this.firstGoodX, this.firstGoodY, this.firstGoodZ, this.player.rotationYaw, this.player.rotationPitch);
@@ -219,6 +220,7 @@ public class ServerPlayNetHandler implements IServerPlayNetHandler {
 
     public void processVehicleMove(CMoveVehiclePacket packetIn) {
         PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.player.getServerWorld());
+        if (eaglercraftonline.RealmGuard.blocked(this.player)) return; // Realms secure mode: log in first
         if (isMoveVehiclePacketInvalid(packetIn)) {
             this.disconnect(new TranslationTextComponent("multiplayer.disconnect.invalid_vehicle_movement"));
         } else {
@@ -420,6 +422,7 @@ public class ServerPlayNetHandler implements IServerPlayNetHandler {
 
     public void processPickItem(CPickItemPacket packetIn) {
         PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.player.getServerWorld());
+        if (eaglercraftonline.RealmGuard.blocked(this.player)) return; // Realms secure mode: log in first
         this.player.inventory.pickItem(packetIn.getPickIndex());
         this.player.connection.sendPacket(new SSetSlotPacket(-2, this.player.inventory.currentItem, this.player.inventory.getStackInSlot(this.player.inventory.currentItem)));
         this.player.connection.sendPacket(new SSetSlotPacket(-2, packetIn.getPickIndex(), this.player.inventory.getStackInSlot(packetIn.getPickIndex())));
@@ -588,6 +591,7 @@ public class ServerPlayNetHandler implements IServerPlayNetHandler {
 
     public void processPlayer(CPlayerPacket packetIn) {
         PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.player.getServerWorld());
+        if (eaglercraftonline.RealmGuard.holdStill(this)) return; // Realms secure mode: stay put until logged in
         if (isMovePlayerPacketInvalid(packetIn)) {
             this.disconnect(new TranslationTextComponent("multiplayer.disconnect.invalid_player_movement"));
         } else {
@@ -720,6 +724,7 @@ public class ServerPlayNetHandler implements IServerPlayNetHandler {
 
     public void processPlayerDigging(CPlayerDiggingPacket packetIn) {
         PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.player.getServerWorld());
+        if (eaglercraftonline.RealmGuard.blocked(this.player)) return; // Realms secure mode: log in first
         BlockPos blockpos = packetIn.getPosition();
         this.player.markPlayerActive();
         CPlayerDiggingPacket.Action cplayerdiggingpacket$action = packetIn.getAction();
@@ -759,6 +764,7 @@ public class ServerPlayNetHandler implements IServerPlayNetHandler {
 
     public void processTryUseItemOnBlock(CPlayerTryUseItemOnBlockPacket packetIn) {
         PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.player.getServerWorld());
+        if (eaglercraftonline.RealmGuard.blocked(this.player)) return; // Realms secure mode: log in first
         ServerWorld serverworld = this.server.getWorld(this.player.dimension);
         Hand hand = packetIn.getHand();
         ItemStack itemstack = this.player.getHeldItem(hand);
@@ -781,6 +787,7 @@ public class ServerPlayNetHandler implements IServerPlayNetHandler {
 
     public void processTryUseItem(CPlayerTryUseItemPacket packetIn) {
         PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.player.getServerWorld());
+        if (eaglercraftonline.RealmGuard.blocked(this.player)) return; // Realms secure mode: log in first
         ServerWorld serverworld = this.server.getWorld(this.player.dimension);
         Hand hand = packetIn.getHand();
         ItemStack itemstack = this.player.getHeldItem(hand);
@@ -821,6 +828,7 @@ public class ServerPlayNetHandler implements IServerPlayNetHandler {
         this.server.refreshStatusNextTick();
         this.server.getPlayerList().sendMessage((new TranslationTextComponent("multiplayer.player.left", this.player.getDisplayName())).applyTextStyle(TextFormatting.YELLOW));
         this.player.disconnect();
+        eaglercraftonline.RealmGuard.left(this.player);
         this.server.getPlayerList().playerLoggedOut(this.player);
         if (this.func_217264_d()) {
             LOGGER.info("Stopping singleplayer server as player logged out");
@@ -889,6 +897,7 @@ public class ServerPlayNetHandler implements IServerPlayNetHandler {
 
     public void processChatMessage(CChatMessagePacket packetIn) {
         PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.player.getServerWorld());
+        if (eaglercraftonline.RealmGuard.onChat(this, packetIn.getMessage())) return; // Realms secure mode: /register, /login (never logged)
         if (this.player.getChatVisibility() == ChatVisibility.HIDDEN) {
             this.sendPacket(new SChatPacket((new TranslationTextComponent("chat.cannotSend")).applyTextStyle(TextFormatting.RED)));
         } else {
@@ -930,6 +939,7 @@ public class ServerPlayNetHandler implements IServerPlayNetHandler {
 
     public void processEntityAction(CEntityActionPacket packetIn) {
         PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.player.getServerWorld());
+        if (eaglercraftonline.RealmGuard.blocked(this.player)) return; // Realms secure mode: log in first
         this.player.markPlayerActive();
         switch (packetIn.getAction()) {
             case START_SNEAKING:
@@ -989,6 +999,7 @@ public class ServerPlayNetHandler implements IServerPlayNetHandler {
     public void processUseEntity(CUseEntityPacket packetIn) {
         System.out.println("[DEBUG] Server received CUseEntityPacket! action=" + packetIn.getAction() + " entityId=" + packetIn.getEntityFromWorld(this.player.getServerWorld()));
         PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.player.getServerWorld());
+        if (eaglercraftonline.RealmGuard.blocked(this.player)) return; // Realms secure mode: log in first
         ServerWorld serverworld = this.server.getWorld(this.player.dimension);
         Entity entity = packetIn.getEntityFromWorld(serverworld);
         this.player.markPlayerActive();
@@ -1055,6 +1066,7 @@ public class ServerPlayNetHandler implements IServerPlayNetHandler {
 
     public void processClickWindow(CClickWindowPacket packetIn) {
         PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.player.getServerWorld());
+        if (eaglercraftonline.RealmGuard.blocked(this.player)) return; // Realms secure mode: log in first
         this.player.markPlayerActive();
         if (this.player.openContainer.windowId == packetIn.getWindowId() && this.player.openContainer.getCanCraft(this.player)) {
             if (this.player.isSpectator()) {
@@ -1113,6 +1125,7 @@ public class ServerPlayNetHandler implements IServerPlayNetHandler {
 
     public void processCreativeInventoryAction(CCreativeInventoryActionPacket packetIn) {
         PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.player.getServerWorld());
+        if (eaglercraftonline.RealmGuard.blocked(this.player)) return; // Realms secure mode: log in first
         if (this.player.interactionManager.isCreative()) {
             boolean flag = packetIn.getSlotId() < 0;
             ItemStack itemstack = packetIn.getStack();

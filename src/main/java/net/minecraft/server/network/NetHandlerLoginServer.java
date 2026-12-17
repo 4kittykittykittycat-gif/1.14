@@ -85,6 +85,12 @@ public class NetHandlerLoginServer implements IServerLoginNetHandler {
 
     public void tryAcceptPlayer() {
         String s = this.server.getPlayerList().allowUserToConnect(this.loginGameProfile);
+        // Nobody joining from outside can use the host's name (that would replace the host's player)
+        if (s == null && !net.lax1dude.eaglercraft.sp.SingleplayerServerController.PLAYER_CHANNEL.equals(this.networkManager.playerChannel)
+                && this.server.getServerOwner() != null && this.loginGameProfile != null
+                && this.server.getServerOwner().equalsIgnoreCase(this.loginGameProfile.getName())) {
+            s = "That name belongs to the host of this world.";
+        }
         if (s != null) {
             this.func_194026_b(new StringTextComponent(s));
         } else {

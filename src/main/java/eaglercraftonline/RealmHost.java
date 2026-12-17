@@ -26,6 +26,9 @@ public final class RealmHost {
 
 	private static boolean hosting = false;
 	private static boolean isPublic = false;
+	private static boolean isSecure = true;
+	/** Secure mode choice on the Realms screen (on unless the host turns it off). */
+	public static boolean secureChoice = true;
 	private static String code = "";
 	private static String error = "";
 	private static long lastInfo = 0L;
@@ -50,6 +53,10 @@ public final class RealmHost {
 		return isPublic;
 	}
 
+	public static boolean isSecure() {
+		return isSecure;
+	}
+
 	public static String getCode() {
 		return code;
 	}
@@ -63,6 +70,10 @@ public final class RealmHost {
 	}
 
 	public static boolean start(boolean makePublic) {
+		return start(makePublic, true);
+	}
+
+	public static boolean start(boolean makePublic, boolean secureMode) {
 		if (hosting) return true;
 		Minecraft mc = Minecraft.getInstance();
 		if (!SingleplayerServerController.isWorldRunning() || mc.playerController == null) {
@@ -70,15 +81,16 @@ public final class RealmHost {
 			return false;
 		}
 		net.minecraft.world.GameType gt = mc.playerController.getCurrentGameType();
-		SingleplayerServerController.configureLAN(gt, false);
+		SingleplayerServerController.configureLAN(gt, secureMode); // the flag carries secure mode
 		String mode = gt.getName();
-		String r = EaglercraftOnlineNet.call("__eaglercraftOnlineRealmHost", (makePublic ? "1" : "0") + "|" + PROTOCOL + "|" + VERSION + "|" + mode + "|8");
+		String r = EaglercraftOnlineNet.call("__eaglercraftOnlineRealmHost", (makePublic ? "1" : "0") + "|" + PROTOCOL + "|" + VERSION + "|" + mode + "|8|" + (secureMode ? "1" : "0"));
 		if (!"ok".equals(r)) {
 			error = "busy".equals(r) ? "A realm is already open." : "Realms aren't available here.";
 			return false;
 		}
 		hosting = true;
 		isPublic = makePublic;
+		isSecure = secureMode;
 		code = "";
 		error = "";
 		return true;

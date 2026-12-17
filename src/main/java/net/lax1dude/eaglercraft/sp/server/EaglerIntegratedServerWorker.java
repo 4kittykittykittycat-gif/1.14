@@ -269,6 +269,7 @@ public class EaglerIntegratedServerWorker {
                     IPCPacket17ConfigureLAN lan = (IPCPacket17ConfigureLAN) ipc;
                     int savedView = realmSavedViewDistance;
                     if (lan.gamemode == 255) realmSavedViewDistance = -1;
+                    eaglercraftonline.RealmGuard.setSecure(lan.gamemode != 255 && lan.cheats);
                     if (currentProcess != null && !isServerStopped() && currentProcess.getPlayerList() != null) {
                         net.minecraft.server.management.PlayerList pl = currentProcess.getPlayerList();
                         if (lan.gamemode == 255) {

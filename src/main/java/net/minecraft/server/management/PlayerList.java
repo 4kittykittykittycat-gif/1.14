@@ -199,6 +199,7 @@ public abstract class PlayerList {
         }
 
         playerIn.addSelfToInternalCraftingInventory();
+        eaglercraftonline.RealmGuard.joined(playerIn); // Realms secure mode
     }
 
     protected void sendScoreboard(ServerScoreboard scoreboardIn, ServerPlayerEntity playerIn) {

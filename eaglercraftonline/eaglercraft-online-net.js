@@ -346,12 +346,12 @@
 	var host = null; // { writer, events: [], code }
 	window.__eaglercraftOnlineRealmHost = function (arg) {
 		if (host) return "busy";
-		var p = String(arg).split("|"); // public|proto|version|mode|max
+		var p = String(arg).split("|"); // public|proto|version|mode|max|secure
 		var h = { writer: null, events: [], code: "", closed: false };
 		host = h;
 		(async function () {
 			try {
-				var hello = new TextEncoder().encode(JSON.stringify({ public: p[0] === "1", proto: +p[1], version: p[2], mode: p[3], max: +p[4] || 8 }));
+				var hello = new TextEncoder().encode(JSON.stringify({ public: p[0] === "1", proto: +p[1], version: p[2], mode: p[3], max: +p[4] || 8, secure: p[5] === "1" }));
 				// Direct WebSocket to the Realms server first (lowest ping), the region's Wisp connection as fallback
 				var reader = null, ws = await openDirect();
 				if (ws) {
@@ -411,7 +411,7 @@
 		if (!list.loading && Date.now() - list.at > 15000) {
 			list.loading = true;
 			fetch(API + "/api/realms", { credentials: "omit", cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
-				list.text = (d && d.realms || []).map(function (r) { return [r.code, r.version, r.mode, r.players, r.max].join("\t"); }).join("\n");
+				list.text = (d && d.realms || []).map(function (r) { return [r.code, r.version, r.mode, r.players, r.max, r.secure ? 1 : 0].join("\t"); }).join("\n");
 				list.at = Date.now(); list.loading = false;
 			}, function () { list.at = Date.now(); list.loading = false; });
 		}
