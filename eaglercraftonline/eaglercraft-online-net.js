@@ -322,11 +322,9 @@
 	"use strict";
 	var HOST_PORT = 25566, JOIN_PORT = 25565;
 	var API = (location.protocol === "https:" && /(^|\.)(eaglercraft\.online|eaglercraftonline\.com|chromiumclient\.com)$/.test(location.hostname)) ? "" : "https://eaglercraft.online";
-	function regionIp() {
-		var w = (typeof window.__eaglercraftOnlineGetWisp === "function" ? window.__eaglercraftOnlineGetWisp() : "") || "";
-		var m = /^wss?:\/\/(\d{1,3}-\d{1,3}-\d{1,3}-\d{1,3})\.sslip\.io/i.exec(w);
-		return m ? m[1] : "140-82-13-220";
-	}
+	// One Realms server for every region, so everyone sees the same realms and codes
+	var REALMS_HOST = "64-177-48-24";
+	function regionIp() { return REALMS_HOST; }
 	function b64(u8) { var s = ""; for (var i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s); }
 	function unb64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 	function frame(type, stream, data) {
