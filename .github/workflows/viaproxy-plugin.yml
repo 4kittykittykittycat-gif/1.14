@@ -1,0 +1,29 @@
+name: ChromiumBedrock ViaProxy plugin
+on:
+  push:
+    paths: ["chromium/viaproxy-plugin/**", ".github/workflows/viaproxy-plugin.yml"]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - name: Get the latest ViaProxy (ViaBedrock included)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          url=$(gh api repos/ViaVersion/ViaProxy/releases/latest --jq '.assets[] | select(.name | test("^ViaProxy-.*\\.jar$")) | .browser_download_url' | head -1)
+          echo "ViaProxy: $url"
+          curl -sSL -o ViaProxy.jar "$url"
+      - name: Build the plugin
+        run: |
+          cd chromium/viaproxy-plugin
+          mkdir -p out
+          javac --release 17 -cp ../../ViaProxy.jar -d out $(find src -name '*.java')
+          cp resources/viaproxy.yml out/
+          jar cf ChromiumBedrock.jar -C out .
+          mkdir -p ../../dist/plugins && cp ChromiumBedrock.jar ../../dist/plugins/ && cp ../../ViaProxy.jar ../../dist/
+          cp README.md ../../dist/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with: { name: chromium-viaproxy, path: dist }

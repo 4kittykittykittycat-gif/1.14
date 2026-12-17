@@ -5,7 +5,7 @@
    joining client's key). Every Xbox request is signed with a P-256 proof key, like the real client.
    Works with any fetch: the Worker's own, or Wispcraft's (game, through the Wisp server). */
 var BEDROCK_TITLE = "0000000048183522";
-var BEDROCK_VERSION = "26.60";
+var BEDROCK_VERSION = "1.26.60";
 var BEDROCK_RP = { xbox: "http://xboxlive.com", mp: "https://multiplayer.minecraft.net/", playfab: "https://b980a380.minecraft.playfabapi.com/" };
 var BEDROCK_XERR = { 2148916227: "This account is banned from Xbox Live.", 2148916229: "A parent hasn't allowed this account to play online. They can change it at account.microsoft.com/family.", 2148916233: "This Microsoft account has no Xbox profile yet. Sign in once at xbox.com to make one.", 2148916234: "This account hasn't accepted the Xbox terms yet. Sign in at xbox.com once.", 2148916235: "Xbox Live isn't available in this account's country.", 2148916236: "This account needs age verification at login.live.com.", 2148916238: "This is a child account: an adult has to add it to a Microsoft family first." };
 function bedrockUuid() { var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128; var h = Array.from(b, function (x) { return (x + 256).toString(16).slice(1); }).join(""); return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20); }

@@ -1,0 +1,5 @@
+name: ChromiumBedrock
+version: 1.0.0
+author: maz_35
+main: chromium.viaproxy.ChromiumBedrock
+min-version: "3.4.0"

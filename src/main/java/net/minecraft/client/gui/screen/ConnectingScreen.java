@@ -50,6 +50,9 @@ public class ConnectingScreen extends Screen {
         this.mc = mcIn;
         this.previousGuiScreen = parent;
         String serveraddress = AddressResolver.resolveURI(serverDataIn);
+        // ChromiumClient: with a Bedrock account, join over the Bedrock protocol (ViaBedrock on the region)
+        String bedrockAddress = chromium.ChromiumAccounts.bedrockRoute(serverDataIn.serverIP, true);
+        if (!bedrockAddress.equals(serverDataIn.serverIP)) serveraddress = bedrockAddress;
         mcIn.func_213254_o();
         mcIn.setServerData(serverDataIn);
         if (RateLimitTracker.isLockedOut(serveraddress)) {

@@ -267,3 +267,59 @@
 	if (a0 && a0.kind !== "offline" && a0.refresh) renew(a0).catch(function (e) { console.warn("[Chromium] account", e); });
 	setInterval(function () { var a = active(); if (a && a.kind === "java" && a.refresh && session.expires && session.expires - Date.now() < 3600000) renew(a).catch(function () { }); }, 600000);
 })();
+
+/* Bedrock servers: with a Bedrock account in use, every Java-style server (DonutSMP, any Geyser server, Bedrock-native
+   servers) is joined over the Bedrock protocol through ViaProxy + ViaBedrock on the player's Wisp region:
+   java://<ticket>-<port>.<server>.cc.<region-ip>.sslip.io:25577 . The ticket hands the ChromiumBedrock plugin the
+   player's own Microsoft sign-in (redeemed once at the account server), so it signs in exactly like Bedrock does. */
+(function () {
+	"use strict";
+	var API = "https://chromiumclient.com";
+	var PROXY_PORT = 25577;
+	function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+	function activeAcct() {
+		try {
+			var id = get("chromium.account.active"), l = JSON.parse(get("chromium.accounts") || "[]");
+			for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i];
+		} catch (e) { }
+		return null;
+	}
+	function regionIp() {
+		var w = (typeof window.__chromiumGetWisp === "function" ? window.__chromiumGetWisp() : "") || "";
+		var m = /^wss?:\/\/(\d{1,3}-\d{1,3}-\d{1,3}-\d{1,3})\.sslip\.io/i.exec(w);
+		return m ? m[1] : null;
+	}
+	function ticket() {
+		var a = crypto.getRandomValues(new Uint8Array(16)), s = "", c = "abcdefghijklmnopqrstuvwxyz0123456789";
+		for (var i = 0; i < 16; i++) s += c[a[i] % 36];
+		return s;
+	}
+	window.__chromiumBedrockActive = function () { var a = activeAcct(); return a && a.kind === "bedrock" ? a.name : ""; };
+	window.__chromiumBedrockRoute = function (arg) {
+		var i = String(arg).indexOf("|"), mode = String(arg).slice(0, i), addr = String(arg).slice(i + 1).trim();
+		var a = activeAcct();
+		if (!a || a.kind !== "bedrock") return "";
+		var lc = addr.toLowerCase();
+		if (lc.indexOf("ws://") === 0 || lc.indexOf("wss://") === 0) return ""; // Eaglercraft servers stay as they are
+		if (lc.indexOf("java://") === 0) addr = addr.slice(7);
+		addr = addr.replace(/\/.*$/, "");
+		var host = addr, port = 19132;
+		var m = /^(.*):(\d{1,5})$/.exec(addr);
+		if (m && m[1].indexOf(":") < 0) { host = m[1]; port = +m[2]; if (port === 25565) port = 19132; }
+		host = host.toLowerCase().replace(/\.$/, "");
+		if (!/^[a-z0-9.-]{3,200}$/.test(host)) return "";
+		var ip = regionIp();
+		if (!ip) return "";
+		var t = "p";
+		if (mode === "join") {
+			t = ticket();
+			if (a.refresh) {
+				try {
+					fetch(API + "/api/msauth/bedrock/ticket", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ticket: t, refresh: a.refresh }) })
+						.then(function (r) { if (!r.ok) console.warn("[Chromium] Bedrock ticket", r.status); }, function (e) { console.warn("[Chromium] Bedrock ticket", e); });
+				} catch (e) { }
+			}
+		}
+		return "java://" + t + "-" + port + "." + host + ".cc." + ip + ".sslip.io:" + PROXY_PORT;
+	};
+})();

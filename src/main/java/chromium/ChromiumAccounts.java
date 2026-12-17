@@ -96,4 +96,10 @@ public final class ChromiumAccounts {
 			mc.chromium$setSession(new Session(name, "1", "-", "legacy"));
 		}
 	}
+
+	/** With a Bedrock account in use, the address that joins (or pings) this server over Bedrock; else the same address. */
+	public static String bedrockRoute(String addr, boolean join) {
+		String r = ChromiumNet.call("__chromiumBedrockRoute", (join ? "join|" : "ping|") + addr);
+		return r == null || r.isEmpty() ? addr : r;
+	}
 }

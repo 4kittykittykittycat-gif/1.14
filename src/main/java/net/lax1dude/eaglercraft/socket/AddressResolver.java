@@ -28,11 +28,9 @@ public class AddressResolver {
     public static String resolveURI(String input) {
         String lc = input.toLowerCase();
         if (!lc.startsWith("ws://") && !lc.startsWith("wss://") && !lc.startsWith("java://")) {
-            if (EagRuntime.requireSSL()) {
-                input = "wss://" + input;
-            } else {
-                input = "ws://" + input;
-            }
+            // ChromiumClient: a plain address is a Java server, joined through the Wisp region (Eaglercraft
+            // servers are written with wss://)
+            input = "java://" + input;
         }
         return input;
     }
