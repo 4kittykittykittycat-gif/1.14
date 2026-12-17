@@ -27,3 +27,12 @@ jobs:
           cp README.md ../../dist/ 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         with: { name: chromium-viaproxy, path: dist }
+      - name: Test - ping real Bedrock servers through ViaProxy + ChromiumBedrock (as the game routes them)
+        run: |
+          mkdir -p vp/plugins && cp ViaProxy.jar vp/ && cp chromium/viaproxy-plugin/ChromiumBedrock.jar vp/plugins/
+          cd vp
+          (java -jar ViaProxy.jar cli --bind-address 0.0.0.0:25577 > vp.log 2>&1 &)
+          for i in $(seq 1 60); do grep -q "Binding proxy server\|Started\|started" vp.log && break; sleep 2; done
+          sleep 5; tail -20 vp.log
+          node ../chromium/viaproxy-plugin/test-ping.js
+          echo "--- ViaProxy log"; tail -40 vp.log
