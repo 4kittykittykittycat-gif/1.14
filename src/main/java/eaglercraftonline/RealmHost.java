@@ -34,7 +34,7 @@ public final class RealmHost {
 	private static final class Stream {
 		final String id;
 		byte[] buf = new byte[0];
-		boolean handshakeSkipped = false;
+		int loginStage = 0; // 0: Java handshake (dropped), 1: Login Start, 2: forwarded as is
 		java.util.List<byte[]> frags = new java.util.ArrayList<>();
 
 		Stream(String id) {
@@ -165,10 +165,15 @@ public final class RealmHost {
 			}
 			if (!ok || len < 0 || len > 2097152) break;
 			if (i + len > b.length) break;
-			if (!s.handshakeSkipped) {
-				// First packet is Login Start (the hub already took the handshake). The integrated server's Login
-				// Start also carries an Eaglercraft skin, so a default preset skin is added for Java players.
-				s.handshakeSkipped = true;
+			if (s.loginStage == 0) {
+				// The integrated server starts player channels in the login state: drop the Java handshake
+				s.loginStage = 1;
+				o = i + len;
+				continue;
+			}
+			if (s.loginStage == 1) {
+				// The integrated server's Login Start also carries an Eaglercraft skin: add a default preset skin
+				s.loginStage = 2;
 				byte[] ls = new byte[len + 6];
 				System.arraycopy(b, i, ls, 0, len);
 				ls[len] = 5;
