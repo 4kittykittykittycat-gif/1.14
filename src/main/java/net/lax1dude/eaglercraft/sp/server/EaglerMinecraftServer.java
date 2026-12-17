@@ -421,7 +421,17 @@ public class EaglerMinecraftServer extends MinecraftServer {
 
     @Override
     public boolean func_213199_b(GameProfile profile) {
-        return true;
+        // The owner is the player in this browser (the local channel). Players who joined through
+        // Eaglercraft Online Realms or LAN are guests: no operator rights, and leaving doesn't stop the world.
+        if (profile == null) return false;
+        net.minecraft.entity.player.ServerPlayerEntity p = profile.getId() != null && this.getPlayerList() != null
+                ? this.getPlayerList().getPlayerByUUID(profile.getId()) : null;
+        if (p != null && p.connection != null && p.connection.netManager instanceof net.lax1dude.eaglercraft.sp.server.socket.IntegratedServerPlayerNetworkManager) {
+            return net.lax1dude.eaglercraft.sp.SingleplayerServerController.PLAYER_CHANNEL.equals(
+                    ((net.lax1dude.eaglercraft.sp.server.socket.IntegratedServerPlayerNetworkManager) p.connection.netManager).playerChannel);
+        }
+        String owner = this.getServerOwner();
+        return owner == null || owner.equalsIgnoreCase(profile.getName());
     }
 
     public PlayerList getConfigurationManager() {

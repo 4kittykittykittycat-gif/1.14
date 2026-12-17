@@ -84,7 +84,6 @@ public class NetHandlerLoginServer implements IServerLoginNetHandler {
     }
 
     public void tryAcceptPlayer() {
-        LOGGER.info("[Realms] accepting {}", this.getConnectionInfo());
         String s = this.server.getPlayerList().allowUserToConnect(this.loginGameProfile);
         if (s != null) {
             this.func_194026_b(new StringTextComponent(s));

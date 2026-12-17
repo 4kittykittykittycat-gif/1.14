@@ -34,7 +34,6 @@ public final class RealmHost {
 	private static final class Stream {
 		final String id;
 		byte[] buf = new byte[0];
-		int debugOut = 0;
 		int loginStage = 0; // 0: Java handshake (dropped), 1: Login Start, 2: forwarded as is
 		java.util.List<byte[]> frags = new java.util.ArrayList<>();
 
@@ -166,7 +165,6 @@ public final class RealmHost {
 			}
 			if (!ok || len < 0 || len > 2097152) break;
 			if (i + len > b.length) break;
-			if (s.loginStage < 3) System.out.println("[Realms] player packet stage " + s.loginStage + " len " + len + " on " + ch);
 			if (s.loginStage == 0) {
 				// The integrated server starts player channels in the login state: drop the Java handshake
 				s.loginStage = 1;
@@ -176,11 +174,7 @@ public final class RealmHost {
 			if (s.loginStage == 1) {
 				// The integrated server's Login Start also carries an Eaglercraft skin: add a default preset skin
 				s.loginStage = 2;
-				byte[] ls = new byte[len + 6];
-				System.arraycopy(b, i, ls, 0, len);
-				ls[len] = 5;
-				ls[len + 1] = 1;
-				ls[len + 5] = (byte) (Math.abs(java.util.Arrays.hashCode(ls)) % 2);
+				byte[] ls = loginStart(b, i, len);
 				ClientPlatformSingleplayer.sendPacket(new IPCPacketData(ch, prepend0(ls)));
 				o = i + len;
 				continue;
@@ -201,6 +195,35 @@ public final class RealmHost {
 		System.arraycopy(b, o, s.buf, 0, s.buf.length);
 	}
 
+	/** Login Start with a name that can't take over the host's player, plus a default preset skin. */
+	private static byte[] loginStart(byte[] b, int at, int len) {
+		String name = "Player";
+		try {
+			int p = at + 1, n = 0, shift = 0, x;
+			do {
+				x = b[p++] & 0xFF;
+				n |= (x & 0x7F) << shift;
+				shift += 7;
+			} while ((x & 0x80) != 0 && shift < 35);
+			name = new String(b, p, Math.min(n, at + len - p), java.nio.charset.StandardCharsets.UTF_8);
+		} catch (Throwable t) {
+		}
+		name = name.replaceAll("[^A-Za-z0-9_]", "");
+		if (name.isEmpty()) name = "Player";
+		if (name.length() > 16) name = name.substring(0, 16);
+		String host = Minecraft.getInstance().getSession() != null ? Minecraft.getInstance().getSession().getUsername() : null;
+		if (host != null && name.equalsIgnoreCase(host)) name = (name.length() > 14 ? name.substring(0, 14) : name) + "_2";
+		byte[] nb = name.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+		byte[] out = new byte[2 + nb.length + 6];
+		out[0] = 0;
+		out[1] = (byte) nb.length;
+		System.arraycopy(nb, 0, out, 2, nb.length);
+		out[2 + nb.length] = 5;
+		out[3 + nb.length] = 1;
+		out[7 + nb.length] = (byte) ((name.hashCode() & 0x7FFFFFFF) % 2);
+		return out;
+	}
+
 	private static byte[] prepend0(byte[] p) {
 		byte[] f = new byte[p.length + 1];
 		System.arraycopy(p, 0, f, 1, p.length);
@@ -212,7 +235,6 @@ public final class RealmHost {
 		if (!ch.startsWith(PREFIX)) return false;
 		Stream s = streams.get(ch);
 		if (s == null || data.length == 0) return true;
-		if (s.debugOut++ < 4) System.out.println("[Realms] server frame type " + (data[0] & 0xFF) + " len " + data.length + " on " + ch);
 		byte[] pkt;
 		int type = data[0] & 0xFF;
 		if (type == 1) {

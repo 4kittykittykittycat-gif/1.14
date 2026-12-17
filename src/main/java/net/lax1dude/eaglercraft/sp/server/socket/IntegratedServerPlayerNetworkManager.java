@@ -71,14 +71,12 @@ public class IntegratedServerPlayerNetworkManager extends NetworkManager {
     }
 
     public void addRecievedPacket(byte[] next) {
-        if (playerChannel.startsWith("realm-") && debugPacketCounter < 4) logger.info("[Realms] got {} bytes on {} (handler {})", next.length, playerChannel, getNetHandler());
         recievedPacketBuffer.add(next);
     }
 
     @Override
     public void processReceivedPackets() {
         if (getNetHandler() == null) return;
-        if (playerChannel.startsWith("realm-") && !recievedPacketBuffer.isEmpty() && debugPacketCounter < 4) logger.info("[Realms] processing {} frames, compression {}", recievedPacketBuffer.size(), enableSendCompression);
 
         while (!recievedPacketBuffer.isEmpty()) {
             byte[] data = recievedPacketBuffer.remove(0);
@@ -149,7 +147,6 @@ public class IntegratedServerPlayerNetworkManager extends NetworkManager {
 
                 IPacket<?> pkt;
                 pkt = packetState.getPacket(PacketDirection.SERVERBOUND, pktId);
-                if (playerChannel.startsWith("realm-") && debugPacketCounter < 6) logger.info("[Realms] packet {} in {} -> {} ({} bytes)", pktId, packetState, pkt, fullData.length);
 
                 if (pkt == null) {
                     throw new IOException("Recieved packet type " + pktId + " which is undefined in state " + packetState);
