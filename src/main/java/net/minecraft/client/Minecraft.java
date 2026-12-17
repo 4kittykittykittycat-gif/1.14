@@ -823,6 +823,7 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
                 SingleplayerServerController.runTick();
             }
         }
+        eaglercraftonline.RealmHost.frame(); // realm players' packets every frame
 
         this.mouseHelper.updatePlayerLook();
         this.mainWindow.setRenderPhase("Render");

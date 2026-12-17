@@ -28,7 +28,7 @@ public final class RealmHost {
 	private static boolean isPublic = false;
 	private static String code = "";
 	private static String error = "";
-	private static int infoTicks = 0;
+	private static long lastInfo = 0L;
 	private static final Map<String, Stream> streams = new HashMap<>();
 
 	private static final class Stream {
@@ -104,7 +104,17 @@ public final class RealmHost {
 		SingleplayerServerController.sendIPCPacket(pkt);
 	}
 
-	/** Every client tick: hub events in, players' packets to the integrated server. */
+	/**
+	 * Every frame while hosting (not only every 50 ms tick): realm players' packets move both ways as soon as
+	 * they arrive, which takes up to ~100 ms off their ping.
+	 */
+	public static void frame() {
+		if (!hosting) return;
+		if (!SingleplayerServerController.isRunningSingleThreadMode()) SingleplayerServerController.runTick();
+		tick();
+	}
+
+	/** Hub events in, players' packets to the integrated server. */
 	public static void tick() {
 		if (!hosting) return;
 		if (!SingleplayerServerController.isWorldRunning()) {
@@ -145,8 +155,9 @@ public final class RealmHost {
 				}
 			}
 		}
-		if (++infoTicks >= 100) {
-			infoTicks = 0;
+		long now = System.currentTimeMillis();
+		if (now - lastInfo >= 5000L) {
+			lastInfo = now;
 			EaglercraftOnlineNet.call("__eaglercraftOnlineRealmInfo", String.valueOf(players()));
 		}
 	}

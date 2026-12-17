@@ -333,6 +333,16 @@
 		f[0] = type; dv.setUint32(1, stream >>> 0); dv.setUint32(5, data.length); f.set(data, 9);
 		return f;
 	}
+	function openDirect() {
+		return new Promise(function (resolve) {
+			var ws, t;
+			try { ws = new WebSocket("wss://" + regionIp() + ".sslip.io/realm"); } catch (e) { return resolve(null); }
+			ws.binaryType = "arraybuffer";
+			t = setTimeout(function () { try { ws.close(); } catch (e) { } resolve(null); }, 5000);
+			ws.onopen = function () { clearTimeout(t); resolve(ws); };
+			ws.onerror = function () { clearTimeout(t); resolve(null); };
+		});
+	}
 	var host = null; // { writer, events: [], code }
 	window.__eaglercraftOnlineRealmHost = function (arg) {
 		if (host) return "busy";
@@ -341,12 +351,24 @@
 		host = h;
 		(async function () {
 			try {
-				if (typeof window.__wispcraftTcp !== "function") throw new Error("Realms need the region connection (Wisp).");
-				var conn = await window.__wispcraftTcp(regionIp() + ".sslip.io:" + HOST_PORT);
-				h.writer = conn.write.getWriter();
 				var hello = new TextEncoder().encode(JSON.stringify({ public: p[0] === "1", proto: +p[1], version: p[2], mode: p[3], max: +p[4] || 8 }));
+				// Direct WebSocket to the Realms server first (lowest ping), the region's Wisp connection as fallback
+				var reader = null, ws = await openDirect();
+				if (ws) {
+					h.ws = ws;
+					h.writer = { write: function (f) { if (ws.readyState === 1) ws.send(f); return Promise.resolve(); }, close: function () { try { ws.close(); } catch (e) { } } };
+					var q = [], wake = null, ended = false;
+					ws.onmessage = function (e) { q.push(new Uint8Array(e.data)); if (wake) { wake(); wake = null; } };
+					ws.onclose = ws.onerror = function () { ended = true; if (wake) { wake(); wake = null; } };
+					reader = { read: async function () { while (!q.length && !ended) await new Promise(function (r) { wake = r; }); return q.length ? { done: false, value: q.shift() } : { done: true }; } };
+				} else {
+					if (typeof window.__wispcraftTcp !== "function") throw new Error("Realms need the region connection (Wisp).");
+					var conn = await window.__wispcraftTcp(regionIp() + ".sslip.io:" + HOST_PORT);
+					h.writer = conn.write.getWriter();
+					reader = conn.read.getReader();
+				}
 				await h.writer.write(frame(1, 0, hello));
-				var reader = conn.read.getReader(), acc = new Uint8Array(0);
+				var acc = new Uint8Array(0);
 				for (;;) {
 					var r = await reader.read();
 					if (r.done || h.closed) break;
