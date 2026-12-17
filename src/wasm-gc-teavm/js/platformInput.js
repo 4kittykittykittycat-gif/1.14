@@ -84,6 +84,10 @@ async function initPlatformInput(inputImports) {
 	var mouseUngrabTimer = 0;
 	var mouseGrabTimer = 0;
 	var mouseUngrabTimeout = -1;
+	// Eaglercraft Online: what the game wants (menus want the cursor), raw mouse input, spike filter
+	var wantGrab = false;
+	var unadjustedOK = true;
+	var lockedAt = 0;
 
 	var fullscreenSupported = false;
 	var fullscreenQuery = null;
@@ -231,7 +235,7 @@ async function initPlatformInput(inputImports) {
 	canvasElement.addEventListener("mousedown", /** @type {function(Event)} */ (currentEventListeners.mousedown = function(/** MouseEvent */ evt) {
 		evt.preventDefault();
 		evt.stopPropagation();
-		if(pointerLockSupported && pointerLockFlag && document.pointerLockElement !== canvasElement) {
+		if(pointerLockSupported && pointerLockFlag && wantGrab && document.pointerLockElement !== canvasElement) {
 			mouseSetGrabbed(1);
 			return;
 		}
@@ -254,6 +258,14 @@ async function initPlatformInput(inputImports) {
 		});
 	}));
 
+	// Browsers sometimes report one huge jump right after the lock is taken (the camera snaps): drop those
+	function spikeFilter(v) {
+		v = +v || 0;
+		if((performance.now() - lockedAt) < 250 && (v > 300 || v < -300)) return 0;
+		// raw counts with unadjusted movement (1 count = 1 pixel, like Java); otherwise CSS px -> device px
+		return unadjustedOK ? v : v * (window.devicePixelRatio || 1);
+	}
+
 	canvasElement.addEventListener("mousemove", /** @type {function(Event)} */ (currentEventListeners.mousemove = function(/** MouseEvent */ evt) {
 		evt.preventDefault();
 		evt.stopPropagation();
@@ -261,8 +273,8 @@ async function initPlatformInput(inputImports) {
 			"eventType": EVENT_MOUSE_MOVE,
 			"posX": evt.offsetX,
 			"posY": evt.offsetY,
-			"movementX": evt.movementX,
-			"movementY": evt.movementY
+			"movementX": spikeFilter(evt.movementX),
+			"movementY": spikeFilter(evt.movementY)
 		});
 	}));
 
@@ -417,16 +429,24 @@ async function initPlatformInput(inputImports) {
 
 	if(pointerLockSupported) {
 		document.addEventListener("pointerlockchange", /** @type {function(Event)} */ (currentEventListeners.pointerlock = function(evt) {
+			pointerLockWaiting = false;
+			const grab = (document.pointerLockElement === canvasElement);
+			if(grab && !wantGrab) {
+				// the lock arrived after a menu opened (common in fullscreen): give the cursor back right away
+				try { document.exitPointerLock(); }catch(ex) {}
+				pointerLockFlag = false;
+				return;
+			}
+			if(grab) lockedAt = performance.now();
 			window.setTimeout(function() {
-				const grab = (document.pointerLockElement === canvasElement);
-				if(!grab) {
+				const grab2 = (document.pointerLockElement === canvasElement);
+				if(!grab2) {
 					if(pointerLockFlag) {
 						mouseUngrabTimer = performance.now() | 0;
 					}
 				}
-				pointerLockFlag = grab;
+				pointerLockFlag = grab2 && wantGrab;
 			}, 60);
-			pointerLockWaiting = false;
 		}));
 		document.addEventListener("pointerlockerror", /** @type {function(Event)} */ (currentEventListeners.pointerlockerr = function(evt) {
 			pointerLockWaiting = false;
@@ -662,37 +682,53 @@ async function initPlatformInput(inputImports) {
 	/**
 	 * @param {number} grab
 	 */
+	function requestLock() {
+		// raw mouse movement (no OS acceleration or smoothing), like Minecraft Java; plain lock if not supported
+		try {
+			if(unadjustedOK) {
+				var p = canvasElement.requestPointerLock({ "unadjustedMovement": true });
+				if(p && typeof p.catch === "function") {
+					p.catch(function(err) {
+						if(err && err.name === "NotSupportedError") {
+							unadjustedOK = false;
+							if(wantGrab) { try { canvasElement.requestPointerLock(); }catch(ex) {} }
+						}
+					});
+				}
+				return;
+			}
+		}catch(ex) {
+			unadjustedOK = false;
+		}
+		try { canvasElement.requestPointerLock(); }catch(ex) {}
+	}
+
 	function mouseSetGrabbed(grab) {
 		if(!pointerLockSupported) return;
+		wantGrab = !!grab;
 		pointerLockFlag = !!grab;
 		const t = performance.now() | 0;
 		mouseGrabTimer = t;
 		if(grab) {
 			pointerLockWaiting = true;
-			try {
-				canvasElement.requestPointerLock();
-			}catch(ex) {
-			}
+			requestLock();
 			if(mouseUngrabTimeout !== -1) window.clearTimeout(mouseUngrabTimeout);
 			mouseUngrabTimeout = -1;
 			if(t - mouseUngrabTimer < 3000) {
 				mouseUngrabTimeout = window.setTimeout(function() {
-					try {
-						canvasElement.requestPointerLock();
-					}catch(ex) {
-					}
+					if(wantGrab) requestLock();
 				}, 3100 - (t - mouseUngrabTimer));
 			}
 		}else {
 			if(mouseUngrabTimeout !== -1) window.clearTimeout(mouseUngrabTimeout);
 			mouseUngrabTimeout = -1;
-			if(!pointerLockWaiting) {
-				try {
-					mouseUngrabTimer = performance.now() | 0;
-					document.exitPointerLock();
-				}catch(ex) {
-				}
+			// always release (even while a lock request is pending) so menus always show the cursor
+			try {
+				mouseUngrabTimer = performance.now() | 0;
+				if(document.pointerLockElement === canvasElement) document.exitPointerLock();
+			}catch(ex) {
 			}
+			try { canvasElement.style.cursor = "default"; }catch(ex) {}
 		}
 	};
 

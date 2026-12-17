@@ -99,6 +99,7 @@ public class PlatformInput {
 	private static int mouseX = 0;
 	private static int mouseY = 0;
 	private static float mouseDX = 0.0f;
+	private static double mouseFX = 0.0, mouseFY = 0.0;
 	private static float mouseDY = 0.0f;
 	private static float mouseDWheel = 0.0f;
 	private static boolean enableRepeatEvents = true;
@@ -205,10 +206,10 @@ public class PlatformInput {
 		int getPosY();
 
 		@JSProperty
-		int getMovementX();
+		double getMovementX();
 
 		@JSProperty
-		int getMovementY();
+		double getMovementY();
 
 		@JSProperty
 		int getButton();
@@ -374,13 +375,20 @@ public class PlatformInput {
 					}
 					case EVENT_MOUSE_MOVE: {
 						if (isMouseGrabbed()) {
-							mouseDX += obj.getMovementX();
-							mouseDY -= obj.getMovementY();
-							mouseX += (int) (obj.getMovementX() * windowDPI);
-							mouseY -= (int) (obj.getMovementY() * windowDPI);
+							// movement arrives in device pixels (raw counts when the browser allows): keep the fractions so
+							// slow and fast moves turn the camera at exactly the same rate (no lost sub-pixel movement)
+							float mx = (float) obj.getMovementX(), my = (float) obj.getMovementY();
+							mouseDX += mx;
+							mouseDY -= my;
+							mouseFX += mx;
+							mouseFY -= my;
+							mouseX = (int) Math.floor(mouseFX);
+							mouseY = (int) Math.floor(mouseFY);
 						} else {
 							mouseX = posX;
 							mouseY = posY;
+							mouseFX = posX;
+							mouseFY = posY;
 						}
 						mouseEvents.add(new VMouseEvent(mouseX, mouseY, -1, 0.0f, EVENT_MOUSE_MOVE));
 						break;
@@ -972,13 +980,13 @@ public class PlatformInput {
 
 	public static int mouseGetDX() {
 		int ret = (int) mouseDX;
-		mouseDX = 0.0f;
+		mouseDX -= ret; // keep the fraction
 		return ret;
 	}
 
 	public static int mouseGetDY() {
 		int ret = (int) mouseDY;
-		mouseDY = 0.0f;
+		mouseDY -= ret; // keep the fraction
 		return ret;
 	}
 
