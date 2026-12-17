@@ -6,7 +6,7 @@ import net.minecraft.world.gen.area.LazyArea;
 import net.minecraft.world.gen.layer.traits.IPixelTransformer;
 
 /**
- * ChromiumClient: the per-pixel position random (an LCG mix on a 64-bit state) is computed with two
+ * Eaglercraft Online: the per-pixel position random (an LCG mix on a 64-bit state) is computed with two
  * 32-bit halves instead of Java longs. Results are bit-for-bit identical to vanilla, so world seeds
  * produce exactly the same biomes, but it avoids TeaVM's allocating long emulation, which was the
  * largest cost of world generation in the browser.

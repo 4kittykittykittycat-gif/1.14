@@ -63,7 +63,7 @@ public class MainMenuScreen extends Screen {
     private boolean hasCheckedForRealmsNotification;
     private int widthCopyright;
     private int widthCopyrightRest;
-    // ChromiumClient: one panorama shared by every menu screen (like 26.2), so it keeps turning between screens
+    // Eaglercraft Online: one panorama shared by every menu screen (like 26.2), so it keeps turning between screens
     public static final RenderSkybox MENU_PANORAMA = new RenderSkybox(PANORAMA_RESOURCES);
     private final RenderSkybox panorama = MENU_PANORAMA;
     private final boolean showFadeInAnimation;
@@ -80,7 +80,7 @@ public class MainMenuScreen extends Screen {
 
     public MainMenuScreen(boolean fadeIn) {
         super(new TranslationTextComponent("narrator.screen.title"));
-        this.showFadeInAnimation = false; // ChromiumClient: no 2 s fade-in; buttons usable immediately
+        this.showFadeInAnimation = false; // Eaglercraft Online: no 2 s fade-in; buttons usable immediately
         this.showTitleWronglySpelled = (double) (new Random()).nextFloat() < 1.0E-4D;
         if (!GLX.supportsOpenGL2()) {
             this.openGLWarning1 = new MainMenuScreen.WarningDisplay((new TranslationTextComponent("title.oldgl.eol.line1")).applyTextStyle(TextFormatting.RED).applyTextStyle(TextFormatting.BOLD), (new TranslationTextComponent("title.oldgl.eol.line2")).applyTextStyle(TextFormatting.RED).applyTextStyle(TextFormatting.BOLD), "https://help.mojang.com/customer/portal/articles/325948?ref=game");
@@ -252,7 +252,7 @@ public class MainMenuScreen extends Screen {
                 GlStateManager.popMatrix();
             }
 
-            // ChromiumClient: account line under the buttons, as in 26.2
+            // Eaglercraft Online: account line under the buttons, as in 26.2
             String acct = "Current Account: " + net.lax1dude.eaglercraft.profile.EaglerProfile.getName();
             this.drawCenteredString(this.font, acct, this.width / 2, this.height / 4 + 48 + 72 + 12 + 26, 0xB070C0 | l);
             String s = "Minecraft " + SharedConstants.getVersion().getName() + " U1 by maz_35";

@@ -81,7 +81,7 @@ public class HashCommon {
      * @return a hash value with good avalanching properties.
      */
     /**
-     * ChromiumClient: {@code (int) murmurHash3(x)} computed on 32-bit halves. Bit-for-bit the same
+     * Eaglercraft Online: {@code (int) murmurHash3(x)} computed on 32-bit halves. Bit-for-bit the same
      * low word as the long version, without TeaVM's allocating 64-bit emulation (hot in light engine maps).
      */
     public static int murmurHash3Low(final long x) {

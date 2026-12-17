@@ -28,7 +28,7 @@ public class AddressResolver {
     public static String resolveURI(String input) {
         String lc = input.toLowerCase();
         if (!lc.startsWith("ws://") && !lc.startsWith("wss://") && !lc.startsWith("java://")) {
-            // ChromiumClient: a plain address is a Java server, joined through the Wisp region (Eaglercraft
+            // Eaglercraft Online: a plain address is a Java server, joined through the Wisp region (Eaglercraft
             // servers are written with wss://)
             input = "java://" + input;
         }

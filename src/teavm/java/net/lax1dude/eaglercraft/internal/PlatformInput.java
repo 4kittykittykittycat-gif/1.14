@@ -1548,7 +1548,7 @@ public class PlatformInput {
 				isOnMobilePressAnyKey = false;
 			}
 		}else {
-			// ChromiumClient: don't block startup waiting for a key press on desktop; audio is
+			// Eaglercraft Online: don't block startup waiting for a key press on desktop; audio is
 			// resumed on the first user input instead (see PlatformAudio.initialize)
 		}
 		hasShownPressAnyKey = true;

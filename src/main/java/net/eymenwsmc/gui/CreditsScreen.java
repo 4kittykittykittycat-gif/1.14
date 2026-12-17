@@ -154,7 +154,7 @@ public class CreditsScreen extends Screen {
     private int getLineColor(String line) {
         String t = line.trim();
 
-        if (t.equals("ChromiumClient:")) {
+        if (t.equals("Eaglercraft Online:")) {
             return 0xFFAA00;
         }
         if (t.equals("maz_35")) {

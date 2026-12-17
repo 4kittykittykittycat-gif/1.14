@@ -82,7 +82,7 @@ public class GuiScreenEditProfile extends Screen {
         addButton(new Button(width / 2 - 100, height / 6 + 168, 200, 20, I18n.format("gui.done"), (btn) -> {
             safeProfile();
             this.mc.gameSettings.saveOptions();
-            chromium.ChromiumAccounts.applyName();
+            eaglercraftonline.EaglercraftOnlineAccounts.applyName();
             NetworkHandler.sendSkinUpdate();
             if (!this.mc.gameSettings.hideDefaultUsernameWarning && EaglerProfile.isDefaultUsername(EaglerProfile.getName())) {
                 this.mc.displayGuiScreen(new GuiScreenDefaultUsernameNote(this, parent));
@@ -90,11 +90,11 @@ public class GuiScreenEditProfile extends Screen {
                 this.mc.displayGuiScreen(parent);
             }
         }));
-        // ChromiumClient: right under Done, same size
+        // Eaglercraft Online: right under Done, same size
         addButton(new Button(width / 2 - 100, Math.min(height / 6 + 192, height - 22), 200, 20, "Sign in with Microsoft", (btn) -> {
             safeProfile();
             this.mc.gameSettings.saveOptions();
-            this.mc.displayGuiScreen(new chromium.AccountsScreen(this));
+            this.mc.displayGuiScreen(new eaglercraftonline.AccountsScreen(this));
         }));
         addButton(new Button(width / 2 - 21, height / 6 + 110, 71, 20, I18n.format("editProfile.addSkin"), (btn) -> {
             EagRuntime.displayFileChooser("image/png", "png");

@@ -44,7 +44,7 @@ public class RenderSkyboxCube {
         GlStateManager.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
         int i = 2;
 
-        // ChromiumClient: vanilla draws the whole cube 4x with sub-pixel jitter for a faint blur;
+        // Eaglercraft Online: vanilla draws the whole cube 4x with sub-pixel jitter for a faint blur;
         // one pass looks the same and is 4x less fill/blend work on the title screen
         for (int j = 0; j < 1; ++j) {
             GlStateManager.pushMatrix();

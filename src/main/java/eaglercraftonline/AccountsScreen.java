@@ -1,4 +1,4 @@
-package chromium;
+package eaglercraftonline;
 
 import java.util.List;
 
@@ -11,9 +11,9 @@ import net.minecraft.client.resources.I18n;
 import net.minecraft.util.text.StringTextComponent;
 
 /**
- * Chromium Client: Edit Profile > Sign in with Microsoft. Pick how you play: your Chromium profile
- * (name and skin from Edit Profile), Java (Microsoft), Bedrock (Microsoft/Xbox) or Offline. Accounts are
- * shared with the launcher and every version, and there is no sign out, same as EaglerRock.
+ * Eaglercraft Online: Edit Profile > Sign in with Microsoft. Pick how you play: your Eaglercraft Online profile
+ * (name and skin from Edit Profile), Java (Microsoft) or Offline. Accounts are
+ * shared with the launcher and every version, and there is no sign out.
  */
 public class AccountsScreen extends Screen {
 	private final Screen parent;
@@ -28,38 +28,34 @@ public class AccountsScreen extends Screen {
 
 	static String kindName(String k) {
 		if ("java".equals(k)) return "Java";
-		if ("bedrock".equals(k)) return "Bedrock";
 		if ("offline".equals(k)) return "Offline";
-		return "Chromium profile";
+		return "Eaglercraft Online profile";
 	}
 
 	protected void init() {
-		this.accounts = ChromiumAccounts.list();
+		this.accounts = EaglercraftOnlineAccounts.list();
 		int cx = this.width / 2;
 		int y = 46;
 		// top to bottom: default, Java, Bedrock, Offline
-		this.addButton(new Button(cx - 100, y, 200, 20, "Play with my Chromium profile", (b) -> {
-			ChromiumAccounts.use("default");
-			ChromiumAccounts.applyName();
-			this.done("Using your Chromium profile name and skin");
+		this.addButton(new Button(cx - 100, y, 200, 20, "Use my Eaglercraft Online profile", (b) -> {
+			EaglercraftOnlineAccounts.use("default");
+			EaglercraftOnlineAccounts.applyName();
+			this.done("Using your Eaglercraft Online profile name and skin");
 		}));
 		this.addButton(new Button(cx - 100, y + 24, 200, 20, "Login with Java", (b) -> {
 			this.mc.displayGuiScreen(new SignInScreen(this, "java"));
 		}));
-		this.addButton(new Button(cx - 100, y + 48, 200, 20, "Login with Bedrock", (b) -> {
-			this.mc.displayGuiScreen(new SignInScreen(this, "bedrock"));
-		}));
-		this.addButton(new Button(cx - 100, y + 72, 200, 20, "Login with Offline", (b) -> {
+		this.addButton(new Button(cx - 100, y + 48, 200, 20, "Login with Offline", (b) -> {
 			this.mc.displayGuiScreen(new OfflineScreen(this));
 		}));
-		int ay = y + 108;
+		int ay = y + 84;
 		int shown = 0;
 		for (final String[] a : this.accounts) {
 			if (ay + 20 > this.height - 30 || shown >= 6) break;
 			boolean on = "1".equals(a[3]);
 			this.addButton(new Button(cx - 100, ay, 200, 20, (on ? "\u00a7a" : "") + a[2] + " \u00a77(" + kindName(a[1]) + ")", (b) -> {
-				ChromiumAccounts.use(a[0]);
-				ChromiumAccounts.applyName();
+				EaglercraftOnlineAccounts.use(a[0]);
+				EaglercraftOnlineAccounts.applyName();
 				this.done("Playing as " + a[2]);
 			}));
 			ay += 22;
@@ -83,11 +79,11 @@ public class AccountsScreen extends Screen {
 	public void render(int mx, int my, float pt) {
 		this.renderBackground();
 		this.drawCenteredString(this.font, this.title.getFormattedText(), this.width / 2, 12, 0xFFFFFF);
-		String[] a = ChromiumAccounts.active();
-		String who = "default".equals(a[0]) ? "Playing with your Chromium profile" : "Playing as " + a[1] + " (" + kindName(a[0]) + ")";
+		String[] a = EaglercraftOnlineAccounts.active();
+		String who = "default".equals(a[0]) ? "Playing with your Eaglercraft Online profile" : "Playing as " + a[1] + " (" + kindName(a[0]) + ")";
 		this.drawCenteredString(this.font, who, this.width / 2, 28, 0xB070C0);
 		if (!this.accounts.isEmpty()) {
-			this.drawCenteredString(this.font, "\u00a77Your accounts", this.width / 2, 46 + 96, 0xFFFFFF);
+			this.drawCenteredString(this.font, "\u00a77Your accounts", this.width / 2, 46 + 72, 0xFFFFFF);
 		}
 		if (!this.note.isEmpty()) {
 			this.drawCenteredString(this.font, this.note, this.width / 2, this.height - 40, this.noteColor);
@@ -95,7 +91,7 @@ public class AccountsScreen extends Screen {
 		super.render(mx, my, pt);
 	}
 
-	/** microsoft.com/link with a code. Java and Bedrock each get their own code. */
+	/** microsoft.com/link with a code. */
 	public static class SignInScreen extends Screen {
 		private final AccountsScreen parent;
 		private final String kind;
@@ -110,7 +106,7 @@ public class AccountsScreen extends Screen {
 
 		protected void init() {
 			if (this.buttons.isEmpty() && !this.opened) {
-				ChromiumAccounts.start(this.kind);
+				EaglercraftOnlineAccounts.start(this.kind);
 				this.opened = true;
 			}
 			int cx = this.width / 2, cy = this.height / 2;
@@ -120,26 +116,26 @@ public class AccountsScreen extends Screen {
 				}
 			}));
 			this.addButton(new Button(cx - 100, cy + 42, 98, 20, "Copy code", (b) -> {
-				if ("wait".equals(this.st[0])) ChromiumNet.call("__chromiumCopy", this.st[1]);
+				if ("wait".equals(this.st[0])) EaglercraftOnlineNet.call("__eaglercraftOnlineCopy", this.st[1]);
 			}));
 			this.addButton(new Button(cx + 2, cy + 42, 98, 20, I18n.format("gui.cancel"), (b) -> {
-				ChromiumAccounts.cancel();
+				EaglercraftOnlineAccounts.cancel();
 				this.mc.displayGuiScreen(this.parent);
 			}));
 		}
 
 		public void tick() {
-			this.st = ChromiumAccounts.state();
+			this.st = EaglercraftOnlineAccounts.state();
 			if ("done".equals(this.st[0])) {
-				ChromiumAccounts.cancel();
-				ChromiumAccounts.applyName();
+				EaglercraftOnlineAccounts.cancel();
+				EaglercraftOnlineAccounts.applyName();
 				this.mc.displayGuiScreen(this.parent);
 				this.parent.done("Signed in as " + this.st[4] + " (" + kindName(this.kind) + ")");
 			}
 		}
 
 		public void onClose() {
-			ChromiumAccounts.cancel();
+			EaglercraftOnlineAccounts.cancel();
 			this.mc.displayGuiScreen(this.parent);
 		}
 
@@ -191,11 +187,11 @@ public class AccountsScreen extends Screen {
 		}
 
 		private void save() {
-			if (!ChromiumAccounts.useOffline(this.field.getText().trim())) {
+			if (!EaglercraftOnlineAccounts.useOffline(this.field.getText().trim())) {
 				this.error = "3 to 16 letters, numbers or _";
 				return;
 			}
-			ChromiumAccounts.applyName();
+			EaglercraftOnlineAccounts.applyName();
 			this.mc.displayGuiScreen(this.parent);
 			this.parent.done("Playing offline as " + this.field.getText().trim());
 		}

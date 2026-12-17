@@ -64,7 +64,7 @@ public class BlockPos extends Vec3i {
         return pack(unpackX(pos) + dx, unpackY(pos) + dy, unpackZ(pos) + dz);
     }
 
-    // ChromiumClient: same 26/12/26-bit layout as vanilla (X at bit 38, Z at bit 12, Y at bit 0), but
+    // Eaglercraft Online: same 26/12/26-bit layout as vanilla (X at bit 38, Z at bit 12, Y at bit 0), but
     // computed on the two 32-bit halves. Bit-for-bit identical results with far fewer 64-bit operations,
     // which TeaVM's JavaScript backend emulates with allocations (this was hot in the light engine).
     public static int unpackX(long p_218290_0_) {

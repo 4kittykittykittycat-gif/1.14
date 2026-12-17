@@ -1,21 +1,23 @@
-/* Chromium Client 1.14: Regions, Wisp and Top Servers. Uses the same localStorage keys as 26.2
-   (chromium.wisp.url, chromium.topServers, chromium.region.*), so both versions share them. */
+/* Eaglercraft Online: move settings saved under the old "chromium." names (accounts, region, top servers). */
+(function () { try { for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf("chromium.") === 0) { var n = "eaglercraftonline." + k.slice(9); if (localStorage.getItem(n) == null) localStorage.setItem(n, localStorage.getItem(k)); localStorage.removeItem(k); } } } catch (e) { } })();
+/* Eaglercraft Online 1.14: Regions, Wisp and Top Servers. Uses the same localStorage keys as 26.2
+   (eaglercraftonline.wisp.url, eaglercraftonline.topServers, eaglercraftonline.region.*), so both versions share them. */
 (function () {
 	"use strict";
-	if (window.__chromiumNet114) return;
-	window.__chromiumNet114 = true;
+	if (window.__eaglercraftOnlineNet114) return;
+	window.__eaglercraftOnlineNet114 = true;
 	function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 	function put(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
 	function norm(u) { return String(u || "").toLowerCase().replace(/\/+$/, ""); }
 
-	var REGIONS = window.CHROMIUM_REGIONS = window.CHROMIUM_REGIONS || [
+	var REGIONS = window.EAGLERCRAFT_ONLINE_REGIONS = window.EAGLERCRAFT_ONLINE_REGIONS || [
 		{ id: "nae", name: "New York (NAE)", url: "wss://140-82-13-220.sslip.io/", country: "us" },
 		{ id: "naw", name: "Los Angeles (NAW)", url: "wss://149-28-90-55.sslip.io/", country: "us" }
 	];
 	var DEFAULT_WISP = REGIONS[0].url;
 	// Wispcraft reads wispcraft_wispurl at start: keep it in step with the shared key
 	(function () {
-		var w = get("chromium.wisp.url");
+		var w = get("eaglercraftonline.wisp.url");
 		if (w) put("wispcraft_wispurl", w);
 		else if (!get("wispcraft_wispurl") || norm(get("wispcraft_wispurl")) === norm("wss://anura.pro/")) put("wispcraft_wispurl", DEFAULT_WISP);
 	})();
@@ -25,14 +27,14 @@
 		catch (e) { var d = new Date(); return "" + d.getUTCFullYear() + ("0" + (d.getUTCMonth() + 1)).slice(-2) + ("0" + d.getUTCDate()).slice(-2); }
 	}
 	var API = "https://abacus.jasoncameron.dev/";
-	var counts = window.__chromiumRegionCounts = window.__chromiumRegionCounts || { t: 0, v: {} };
+	var counts = window.__eaglercraftOnlineRegionCounts = window.__eaglercraftOnlineRegionCounts || { t: 0, v: {} };
 	function refreshCounts() {
 		if (Date.now() - counts.t < 60000) return;
 		counts.t = Date.now();
 		var day = regionDay();
 		REGIONS.forEach(function (r) {
 			try {
-				fetch(API + "get/chromium-client-maz35/wisp-" + r.id + "-d" + day, { credentials: "omit", cache: "no-store" })
+				fetch(API + "get/eaglercraft-online-maz35/wisp-" + r.id + "-d" + day, { credentials: "omit", cache: "no-store" })
 					.then(function (res) { return res.ok ? res.json() : (res.status === 404 ? { value: 0 } : null); })
 					.then(function (d) { if (d && typeof d.value === "number") counts.v[r.id] = d.value; }, function () { });
 			} catch (e) { }
@@ -43,28 +45,28 @@
 			var u = norm(url), r = null;
 			for (var i = 0; i < REGIONS.length; i++) if (norm(REGIONS[i].url) === u) r = REGIONS[i];
 			if (!r) return;
-			var day = regionDay(), k = "chromium.region." + r.id + ".day";
+			var day = regionDay(), k = "eaglercraftonline.region." + r.id + ".day";
 			if (get(k) === day) return;
 			put(k, day);
-			fetch(API + "hit/chromium-client-maz35/wisp-" + r.id + "-d" + day, { credentials: "omit", cache: "no-store" })
+			fetch(API + "hit/eaglercraft-online-maz35/wisp-" + r.id + "-d" + day, { credentials: "omit", cache: "no-store" })
 				.then(function (res) { if (!res.ok) localStorage.removeItem(k); counts.t = 0; }, function () { localStorage.removeItem(k); });
 		} catch (e) { }
 	}
 
-	window.__chromiumRegionList = function () {
+	window.__eaglercraftOnlineRegionList = function () {
 		refreshCounts();
 		return REGIONS.map(function (r) {
 			var c = counts.v[r.id];
 			return [r.id, r.name, r.url, typeof c === "number" ? String(c) : "-"].join("\t");
 		}).join("\n");
 	};
-	window.__chromiumGetWisp = function () {
-		return get("chromium.wisp.url") || get("wispcraft_wispurl") || DEFAULT_WISP;
+	window.__eaglercraftOnlineGetWisp = function () {
+		return get("eaglercraftonline.wisp.url") || get("wispcraft_wispurl") || DEFAULT_WISP;
 	};
-	window.__chromiumSetWisp = function (url) {
+	window.__eaglercraftOnlineSetWisp = function (url) {
 		url = String(url || "").trim();
 		if (!/^wss?:\/\//i.test(url)) return "bad";
-		put("chromium.wisp.url", url);
+		put("eaglercraftonline.wisp.url", url);
 		put("wispcraft_wispurl", url);
 		try { if (typeof window.__wispcraftReconnect === "function") window.__wispcraftReconnect(url); } catch (e) { }
 		countRegion(url);
@@ -74,30 +76,30 @@
 	try {
 		var WS = window.WebSocket;
 		var origSend = WS && WS.prototype && WS.prototype.send;
-		if (origSend && !WS.prototype.__chromiumCounted) {
-			WS.prototype.__chromiumCounted = true;
+		if (origSend && !WS.prototype.__eaglercraftOnlineCounted) {
+			WS.prototype.__eaglercraftOnlineCounted = true;
 			WS.prototype.send = function (d) {
-				try { if (!this.__chromiumSeen) { this.__chromiumSeen = 1; countRegion(this.url); } } catch (e) { }
+				try { if (!this.__eaglercraftOnlineSeen) { this.__eaglercraftOnlineSeen = 1; countRegion(this.url); } } catch (e) { }
 				return origSend.apply(this, arguments);
 			};
 		}
 	} catch (e) { }
 
-	// Top Servers: set in Chromium Panel. Banned servers are removed by the site; the last copy is kept for offline.
-	var KEY = "chromium.topServers";
-	try { var c = JSON.parse(get(KEY) || "null"); if (c && typeof c.length === "number") window.__chromiumTopServers = c; } catch (e) { }
-	var url = (location.protocol === "https:" && /(^|\.)chromiumclient\.com$/.test(location.hostname)) ? "/api/servers" : "https://chromiumclient.com/api/servers";
+	// Top Servers: set in Eaglercraft Online Panel. Banned servers are removed by the site; the last copy is kept for offline.
+	var KEY = "eaglercraftonline.topServers";
+	try { var c = JSON.parse(get(KEY) || "null"); if (c && typeof c.length === "number") window.__eaglercraftOnlineTopServers = c; } catch (e) { }
+	var url = (location.protocol === "https:" && /(^|\.)eaglercraft\.online$/.test(location.hostname)) ? "/api/servers" : "https://eaglercraft.online/api/servers";
 	try {
 		fetch(url, { credentials: "omit", cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
 			if (d && d.servers && typeof d.servers.length === "number") {
-				window.__chromiumTopServers = d.servers;
+				window.__eaglercraftOnlineTopServers = d.servers;
 				put(KEY, JSON.stringify(d.servers));
 			}
 		}).catch(function () { });
 	} catch (e) { }
-	window.__chromiumTopList = function () {
+	window.__eaglercraftOnlineTopList = function () {
 		try {
-			var l = window.__chromiumTopServers; if (!l || typeof l.length !== "number") return "";
+			var l = window.__eaglercraftOnlineTopServers; if (!l || typeof l.length !== "number") return "";
 			var now = Date.now(), out = [];
 			for (var i = 0; i < l.length && out.length < 24; i += 1) {
 				var s = l[i];
@@ -109,20 +111,20 @@
 	};
 })();
 
-/* Chromium accounts: Java (Microsoft), Bedrock (Microsoft/Xbox), Offline, or the Chromium profile (default).
+/* Eaglercraft Online accounts: Java (Microsoft), Offline, or the Eaglercraft Online profile (default).
    Sign-in is microsoft.com/link with a device code; requests go through the Wisp server, so no proxy is needed.
    Only the Microsoft refresh token is kept, and it is renewed on every start, so the sign-in doesn't run out.
-   Shared keys: chromium.accounts, chromium.account.active (same in the launcher and every version). */
+   Shared keys: eaglercraftonline.accounts, eaglercraftonline.account.active (same in the launcher and every version). */
 (function () {
 	"use strict";
-	if (window.__chromiumAcct114) return;
-	window.__chromiumAcct114 = true;
-	var KEY = "chromium.accounts", ACTIVE = "chromium.account.active";
-	var TITLES = { java: "00000000441cc96b", bedrock: "0000000048183522" };
+	if (window.__eaglercraftOnlineAcct114) return;
+	window.__eaglercraftOnlineAcct114 = true;
+	var KEY = "eaglercraftonline.accounts", ACTIVE = "eaglercraftonline.account.active";
+	var TITLES = { java: "00000000441cc96b" };
 	var SCOPE = "service::user.auth.xboxlive.com::MBI_SSL";
 	function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 	function put(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }
-	function list() { try { var l = JSON.parse(get(KEY) || "[]"); return l && l.length != null ? l : []; } catch (e) { return []; } }
+	function list() { try { var l = JSON.parse(get(KEY) || "[]"); return l && l.length != null ? l.filter(function (a) { return a && (a.kind === "java" || a.kind === "offline"); }) : []; } catch (e) { return []; } }
 	function save(l) { put(KEY, JSON.stringify(l)); }
 	function active() { var id = get(ACTIVE), l = list(); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
 	function waitFetch() {
@@ -170,12 +172,6 @@
 		if (!p || !p.id || !p.name) throw new Error("This Microsoft account doesn't own Minecraft: Java Edition.");
 		return { token: m.json.access_token, expires: Date.now() + (m.json.expires_in || 86400) * 1000, id: p.id, name: p.name };
 	}
-	async function bedrockFromMs(msAccess) {
-		// full current client sign-in (bedrock-auth.js): SISU, PlayFab, Minecraft services session
-		var f = await waitFetch();
-		var r = await window.bedrockSignIn(f, msAccess, {});
-		return { name: r.name, xuid: r.xuid || "" };
-	}
 	var session = { token: "", expires: 0, user: null };
 	function applyJava(j) {
 		session.token = j.token; session.expires = j.expires; session.user = { id: j.id, name: j.name };
@@ -192,13 +188,12 @@
 		var l = list();
 		for (var i = 0; i < l.length; i++) if (l[i].id === acct.id) { if (t.refresh_token) l[i].refresh = t.refresh_token; l[i].renewed = Date.now(); }
 		save(l);
-		if (acct.kind === "java") { var j = await javaFromMs(t.access_token); applyJava(j); return j.name; }
-		var b = await bedrockFromMs(t.access_token); return b.name;
+		var j = await javaFromMs(t.access_token); applyJava(j); return j.name;
 	}
 	var state = { s: "idle", code: "", url: "", msg: "", name: "" };
 	var gen = 0;
-	window.__chromiumAcctStart = function (kind) {
-		kind = kind === "bedrock" ? "bedrock" : "java";
+	window.__eaglercraftOnlineAcctStart = function (kind) {
+		kind = "java";
 		var my = ++gen;
 		state = { s: "busy", code: "", url: "", msg: "Getting a code from Microsoft...", name: "" };
 		(async function () {
@@ -216,29 +211,29 @@
 					else if (t.error && t.error !== "authorization_pending" && t.error !== "slow_down") throw new Error(t.error === "expired_token" ? "The code ran out. Try again." : (t.error_description || t.error));
 				}
 				if (!tok) throw new Error("The code ran out. Try again.");
-				state = { s: "busy", code: "", url: "", msg: "Signing in to " + (kind === "java" ? "Minecraft" : "Xbox") + "...", name: "" };
-				var info = kind === "java" ? await javaFromMs(tok.access_token) : await bedrockFromMs(tok.access_token);
-				var id = kind + ":" + (kind === "java" ? info.id : (info.xuid || info.name));
+				state = { s: "busy", code: "", url: "", msg: "Signing in to Minecraft...", name: "" };
+				var info = await javaFromMs(tok.access_token);
+				var id = "java:" + info.id;
 				var l = list().filter(function (a) { return a.id !== id; });
-				l.push({ id: id, kind: kind, name: info.name, uuid: info.id || "", xuid: info.xuid || "", refresh: tok.refresh_token || "", added: Date.now(), renewed: Date.now() });
+				l.push({ id: id, kind: kind, name: info.name, uuid: info.id || "", refresh: tok.refresh_token || "", added: Date.now(), renewed: Date.now() });
 				save(l); put(ACTIVE, id);
-				if (kind === "java") applyJava(info); else clearJava();
+				applyJava(info);
 				if (my === gen) state = { s: "done", code: "", url: "", msg: "", name: info.name };
-				try { window.dispatchEvent(new CustomEvent("chromium-account", { detail: { id: id } })); } catch (e) { }
+				try { window.dispatchEvent(new CustomEvent("eaglercraftonline-account", { detail: { id: id } })); } catch (e) { }
 			} catch (e) {
 				if (my === gen) state = { s: "error", code: "", url: "", msg: String(e && e.message || e), name: "" };
 			}
 		})();
 		return "ok";
 	};
-	window.__chromiumAcctCancel = function () { gen++; state = { s: "idle", code: "", url: "", msg: "", name: "" }; return "ok"; };
-	window.__chromiumAcctState = function () { return [state.s, state.code, state.url, state.msg, state.name].join("\t"); };
-	window.__chromiumAcctList = function () {
+	window.__eaglercraftOnlineAcctCancel = function () { gen++; state = { s: "idle", code: "", url: "", msg: "", name: "" }; return "ok"; };
+	window.__eaglercraftOnlineAcctState = function () { return [state.s, state.code, state.url, state.msg, state.name].join("\t"); };
+	window.__eaglercraftOnlineAcctList = function () {
 		var a = active();
 		return list().map(function (x) { return [x.id, x.kind, x.name, a && a.id === x.id ? "1" : "0"].join("\t"); }).join("\n");
 	};
-	window.__chromiumAcctActive = function () { var a = active(); return a ? a.kind + "\t" + a.name : "default\t"; };
-	window.__chromiumAcctOffline = function (name) {
+	window.__eaglercraftOnlineAcctActive = function () { var a = active(); return a ? a.kind + "\t" + a.name : "default\t"; };
+	window.__eaglercraftOnlineAcctOffline = function (name) {
 		name = String(name || "").replace(/[^A-Za-z0-9_]/g, "").slice(0, 16);
 		if (name.length < 3) return "bad";
 		var id = "offline:" + name.toLowerCase();
@@ -247,7 +242,7 @@
 		save(l); put(ACTIVE, id); clearJava();
 		return "ok";
 	};
-	window.__chromiumAcctUse = function (id) {
+	window.__eaglercraftOnlineAcctUse = function (id) {
 		if (!id || id === "default") { put(ACTIVE, null); clearJava(); return "ok"; }
 		var l = list(), a = null;
 		for (var i = 0; i < l.length; i++) if (l[i].id === id) a = l[i];
@@ -255,73 +250,16 @@
 		put(ACTIVE, id);
 		if (a.kind === "offline") { clearJava(); return "ok"; }
 		clearJava();
-		renew(a).catch(function (e) { console.warn("[Chromium] account", e); });
+		renew(a).catch(function (e) { console.warn("[Eaglercraft Online] account", e); });
 		return "ok";
 	};
-	window.__chromiumGetKV = function (k) { return get("chromium.kv." + k) || ""; };
-	window.__chromiumSetKV = function (kv) { var i = String(kv).indexOf("\t"); if (i > 0) put("chromium.kv." + kv.slice(0, i), kv.slice(i + 1)); return "ok"; };
-	window.__chromiumCopy = function (t) { try { navigator.clipboard.writeText(t); return "ok"; } catch (e) { return "no"; } };
-	window.__chromiumAcctSession = function () { return session.user ? session.user.name : ""; };
+	window.__eaglercraftOnlineGetKV = function (k) { return get("eaglercraftonline.kv." + k) || ""; };
+	window.__eaglercraftOnlineSetKV = function (kv) { var i = String(kv).indexOf("\t"); if (i > 0) put("eaglercraftonline.kv." + kv.slice(0, i), kv.slice(i + 1)); return "ok"; };
+	window.__eaglercraftOnlineCopy = function (t) { try { navigator.clipboard.writeText(t); return "ok"; } catch (e) { return "no"; } };
+	window.__eaglercraftOnlineAcctSession = function () { return session.user ? session.user.name : ""; };
 	// sign back in on every start (no sign-out button, same as EaglerRock)
 	var a0 = active();
-	if (a0 && a0.kind !== "offline" && a0.refresh) renew(a0).catch(function (e) { console.warn("[Chromium] account", e); });
+	if (a0 && a0.kind !== "offline" && a0.refresh) renew(a0).catch(function (e) { console.warn("[Eaglercraft Online] account", e); });
 	setInterval(function () { var a = active(); if (a && a.kind === "java" && a.refresh && session.expires && session.expires - Date.now() < 3600000) renew(a).catch(function () { }); }, 600000);
 })();
 
-/* Bedrock servers: with a Bedrock account in use, every Java-style server (DonutSMP, any Geyser server, Bedrock-native
-   servers) is joined over the Bedrock protocol through ViaProxy + ViaBedrock on the player's Wisp region:
-   java://<ticket>-<port>.<server>.cc.<region-ip>.sslip.io:25577 . The ticket hands the ChromiumBedrock plugin the
-   player's own Microsoft sign-in (redeemed once at the account server), so it signs in exactly like Bedrock does. */
-(function () {
-	"use strict";
-	var API = "https://chromiumclient.com";
-	var PROXY_PORT = 25577;
-	function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-	function activeAcct() {
-		try {
-			var id = get("chromium.account.active"), l = JSON.parse(get("chromium.accounts") || "[]");
-			for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i];
-		} catch (e) { }
-		return null;
-	}
-	function regionIp() {
-		var w = (typeof window.__chromiumGetWisp === "function" ? window.__chromiumGetWisp() : "") || "";
-		var m = /^wss?:\/\/(\d{1,3}-\d{1,3}-\d{1,3}-\d{1,3})\.sslip\.io/i.exec(w);
-		return m ? m[1] : null;
-	}
-	function ticket() {
-		var a = crypto.getRandomValues(new Uint8Array(16)), s = "", c = "abcdefghijklmnopqrstuvwxyz0123456789";
-		for (var i = 0; i < 16; i++) s += c[a[i] % 36];
-		return s;
-	}
-	window.__chromiumBedrockActive = function () { var a = activeAcct(); return a && a.kind === "bedrock" ? a.name : ""; };
-	window.__chromiumBedrockRoute = function (arg) {
-		var i = String(arg).indexOf("|"), mode = String(arg).slice(0, i), addr = String(arg).slice(i + 1).trim();
-		var a = activeAcct();
-		if (!a || a.kind !== "bedrock") return "";
-		// only once the Bedrock proxy (ViaProxy) is running on the regions; until then servers ping and join as before
-		if (get("chromium.bedrockProxy") === "off") return ""; // with Bedrock selected, servers are joined over Bedrock
-		var lc = addr.toLowerCase();
-		if (lc.indexOf("ws://") === 0 || lc.indexOf("wss://") === 0) return ""; // Eaglercraft servers stay as they are
-		if (lc.indexOf("java://") === 0) addr = addr.slice(7);
-		addr = addr.replace(/\/.*$/, "");
-		var host = addr, port = 19132;
-		var m = /^(.*):(\d{1,5})$/.exec(addr);
-		if (m && m[1].indexOf(":") < 0) { host = m[1]; port = +m[2]; if (port === 25565) port = 19132; }
-		host = host.toLowerCase().replace(/\.$/, "");
-		if (!/^[a-z0-9.-]{3,200}$/.test(host)) return "";
-		var ip = regionIp();
-		if (!ip) return "";
-		var t = "p";
-		if (mode === "join") {
-			t = ticket();
-			if (a.refresh) {
-				try {
-					fetch(API + "/api/msauth/bedrock/ticket", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ticket: t, refresh: a.refresh }) })
-						.then(function (r) { if (!r.ok) console.warn("[Chromium] Bedrock ticket", r.status); }, function (e) { console.warn("[Chromium] Bedrock ticket", e); });
-				} catch (e) { }
-			}
-		}
-		return "java://" + t + "-" + port + "." + host + ".cc." + ip + ".sslip.io:" + PROXY_PORT;
-	};
-})();

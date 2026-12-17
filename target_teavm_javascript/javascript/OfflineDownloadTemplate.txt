@@ -48,7 +48,7 @@ window.eaglercraftXOpts = {
 		{ addr: "wss://relay.deev.is/", comment: "lax1dude relay #1", primary: relayId == 0 },
 		{ addr: "wss://relay.lax1dude.net/", comment: "lax1dude relay #2", primary: relayId == 1 },
 		{ addr: "wss://relay.shhnowisnottheti.me/", comment: "ayunami relay #1", primary: relayId == 2 },
-		{ addr: "wss://eagler-minecraft-relay.u2471966200.workers.dev/", comment: "Chromium relay", primary: false }
+		{ addr: "wss://eagler-minecraft-relay.u2471966200.workers.dev/", comment: "Eaglercraft Online relay", primary: false }
 	]
 };
 
@@ -65,7 +65,7 @@ ${classes_js}
 (function(){
 	window.eaglercraftXOpts.assetsURI = ${assets_epk};
 
-	// ChromiumClient: launch immediately (the old 5 second "launching in..." countdown was only a wait)
+	// Eaglercraft Online: launch immediately (the old 5 second "launching in..." countdown was only a wait)
 	var launched = false;
 	var launch = function() {
 		if(launched) return;

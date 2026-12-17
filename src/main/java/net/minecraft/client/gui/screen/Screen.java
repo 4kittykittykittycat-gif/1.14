@@ -537,19 +537,19 @@ public abstract class Screen extends FocusableGui implements IRenderable {
                 GlStateManager.popMatrix();
             }
         } else {
-            this.chromium$renderMenuBackground();
+            this.eaglercraftOnline$renderMenuBackground();
         }
 
     }
 
-    // ChromiumClient: menus outside a world show the turning panorama with a dark tint (the 26.2 look), not dirt
-    private static long chromium$lastPanoramaFrame = -1L;
+    // Eaglercraft Online: menus outside a world show the turning panorama with a dark tint (the 26.2 look), not dirt
+    private static long eaglercraftOnline$lastPanoramaFrame = -1L;
 
     /** true once this screen drew the menu background itself (lists then don't draw it again) */
-    public boolean chromium$drewBackground;
+    public boolean eaglercraftOnline$drewBackground;
 
-    public void chromium$renderMenuBackground() {
-        this.chromium$drewBackground = true;
+    public void eaglercraftOnline$renderMenuBackground() {
+        this.eaglercraftOnline$drewBackground = true;
         GlStateManager.disableLighting();
         GlStateManager.disableFog();
         GlStateManager.enableTexture();
@@ -558,8 +558,8 @@ public abstract class Screen extends FocusableGui implements IRenderable {
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         fill(0, 0, this.width, this.height, -16777216);
         long frame = net.minecraft.util.Util.milliTime();
-        float delta = chromium$lastPanoramaFrame < 0L ? 0.0F : Math.min(5.0F, (float) (frame - chromium$lastPanoramaFrame) / 50.0F);
-        chromium$lastPanoramaFrame = frame;
+        float delta = eaglercraftOnline$lastPanoramaFrame < 0L ? 0.0F : Math.min(5.0F, (float) (frame - eaglercraftOnline$lastPanoramaFrame) / 50.0F);
+        eaglercraftOnline$lastPanoramaFrame = frame;
         MainMenuScreen.MENU_PANORAMA.render(delta, 1.0F);
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);

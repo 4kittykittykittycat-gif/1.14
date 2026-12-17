@@ -1,4 +1,4 @@
-package chromium;
+package eaglercraftonline;
 
 import java.util.List;
 
@@ -11,8 +11,8 @@ import net.minecraft.client.resources.I18n;
 import net.minecraft.util.text.StringTextComponent;
 
 /**
- * Chromium Client: Multiplayer > Regions, the same screen as 26.2. Picks the Wisp server that Java
- * servers are joined through (shared with 26.2 by localStorage chromium.wisp.url).
+ * Eaglercraft Online: Multiplayer > Regions, the same screen as 26.2. Picks the Wisp server that Java
+ * servers are joined through (shared with 26.2 by localStorage eaglercraftonline.wisp.url).
  */
 public class RegionsScreen extends Screen {
 	static final int CARD_W = 260;
@@ -35,13 +35,13 @@ public class RegionsScreen extends Screen {
 	}
 
 	static boolean isCurrent(String url) {
-		return norm(url).equals(norm(ChromiumNet.currentWisp()));
+		return norm(url).equals(norm(EaglercraftOnlineNet.currentWisp()));
 	}
 
 	/** Name of the region in use, or "Custom Wisp". */
 	public static String currentName() {
-		String cur = ChromiumNet.currentWisp();
-		for (String[] r : ChromiumNet.regions()) {
+		String cur = EaglercraftOnlineNet.currentWisp();
+		for (String[] r : EaglercraftOnlineNet.regions()) {
 			if (norm(r[2]).equals(norm(cur))) {
 				return r[1];
 			}
@@ -75,7 +75,7 @@ public class RegionsScreen extends Screen {
 	}
 
 	protected void init() {
-		this.regions = ChromiumNet.regions();
+		this.regions = EaglercraftOnlineNet.regions();
 		int cx = this.width / 2;
 		this.addButton(new Button(cx - 154, this.height - 52, 150, 20, "Custom Wisp...", (b) -> {
 			this.mc.displayGuiScreen(new CustomWispScreen(this));
@@ -90,7 +90,7 @@ public class RegionsScreen extends Screen {
 
 	public void tick() {
 		if (++this.refreshTicks % 40 == 0) {
-			this.regions = ChromiumNet.regions();
+			this.regions = EaglercraftOnlineNet.regions();
 		}
 	}
 
@@ -99,7 +99,7 @@ public class RegionsScreen extends Screen {
 			for (int i = 0; i < this.regions.size(); ++i) {
 				int x = cardX(), y = cardY(i);
 				if (mx >= x && mx < x + CARD_W && my >= y && my < y + CARD_H) {
-					ChromiumNet.setWisp(this.regions.get(i)[2]);
+					EaglercraftOnlineNet.setWisp(this.regions.get(i)[2]);
 					this.mc.getSoundHandler().play(net.minecraft.client.audio.SimpleSound.master(net.minecraft.util.SoundEvents.UI_BUTTON_CLICK, 1.0F));
 					return true;
 				}
@@ -160,7 +160,7 @@ public class RegionsScreen extends Screen {
 			this.mc.keyboardListener.enableRepeatEvents(true);
 			this.field = new TextFieldWidget(this.font, this.width / 2 - 150, this.height / 2 - 20, 300, 20, "Wisp URL");
 			this.field.setMaxStringLength(256);
-			this.field.setText(isCustom() ? ChromiumNet.currentWisp() : "wss://");
+			this.field.setText(isCustom() ? EaglercraftOnlineNet.currentWisp() : "wss://");
 			this.field.setFocused2(true);
 			this.children.add(this.field);
 			this.setFocused(this.field);
@@ -169,8 +169,8 @@ public class RegionsScreen extends Screen {
 		}
 
 		private static boolean isCustom() {
-			String cur = ChromiumNet.currentWisp();
-			for (String[] r : ChromiumNet.regions()) {
+			String cur = EaglercraftOnlineNet.currentWisp();
+			for (String[] r : EaglercraftOnlineNet.regions()) {
 				if (norm(r[2]).equals(norm(cur))) {
 					return false;
 				}
@@ -185,7 +185,7 @@ public class RegionsScreen extends Screen {
 				this.error = "A Wisp server starts with wss://";
 				return;
 			}
-			ChromiumNet.setWisp(u);
+			EaglercraftOnlineNet.setWisp(u);
 			this.mc.displayGuiScreen(this.parent);
 		}
 

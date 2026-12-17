@@ -378,7 +378,7 @@ public abstract class MinecraftServer extends RecursiveEventLoop<TickDelayedTask
         ServerChunkProvider serverchunkprovider = serverworld.getChunkProvider();
         serverchunkprovider.getLightManager().func_215598_a(500);
         this.serverTime = Util.milliTime();
-        // ChromiumClient: vanilla pre-generates a 21x21 spawn area (441 chunks) before you can join and
+        // Eaglercraft Online: vanilla pre-generates a 21x21 spawn area (441 chunks) before you can join and
         // keeps it loaded forever. Only the 3x3 around spawn is generated up front (9 chunks); the
         // player's view distance loads in around them right after joining.
         serverchunkprovider.func_217228_a(TicketType.START, new ChunkPos(blockpos), SPAWN_TICKET_RADIUS, Unit.INSTANCE);

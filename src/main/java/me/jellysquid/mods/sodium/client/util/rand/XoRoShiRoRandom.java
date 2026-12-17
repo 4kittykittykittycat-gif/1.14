@@ -5,7 +5,7 @@ import net.lax1dude.eaglercraft.Random;
 /**
  * Client-side fast random, used for display ticks, chunk meshing and model variants.
  *
- * ChromiumClient: originally XoRoShiRo128** on 64-bit longs (Sodium). That is fast on a JVM,
+ * Eaglercraft Online: originally XoRoShiRo128** on 64-bit longs (Sodium). That is fast on a JVM,
  * but the TeaVM JavaScript backend has no native 64-bit integers and emulates every long
  * operation with objects, which made this class the single biggest CPU cost in-game.
  * It is now xoshiro128** on 32-bit ints, which JS (and WASM) run natively. The class name

@@ -68,7 +68,7 @@ public class GameSettings {
    public CloudOption cloudOption = CloudOption.OFF;
    public boolean fancyGraphics = false;
    private boolean ccSmoothLightingSeen = false;
-   public AmbientOcclusionStatus ambientOcclusionStatus = AmbientOcclusionStatus.MAX; // ChromiumClient: smooth lighting on (vanilla default)
+   public AmbientOcclusionStatus ambientOcclusionStatus = AmbientOcclusionStatus.MAX; // Eaglercraft Online: smooth lighting on (vanilla default)
    public List<String> resourcePacks = Lists.newArrayList();
    public List<String> incompatibleResourcePacks = Lists.newArrayList();
    public ChatVisibility chatVisibility = ChatVisibility.FULL;
@@ -102,7 +102,7 @@ public class GameSettings {
    public boolean chatColor = true;
    public boolean chatLinks = true;
    public boolean chatLinksPrompt = true;
-   public boolean vsync = false; // ChromiumClient: uncapped FPS by default (toggle in Video Settings)
+   public boolean vsync = false; // Eaglercraft Online: uncapped FPS by default (toggle in Video Settings)
    public boolean hideVideoSettingsWarning = EagRuntime.getPlatformType() == EnumPlatformType.DESKTOP;
    public boolean entityShadows = true;
    public boolean forceUnicodeFont;
@@ -679,7 +679,7 @@ if ("maxFps".equals(s1)) {
             }
          }
 
-         // ChromiumClient: smooth lighting used to default to OFF; switch it on once for existing settings
+         // Eaglercraft Online: smooth lighting used to default to OFF; switch it on once for existing settings
          if (!ccSmoothLightingSeen) {
             this.ambientOcclusionStatus = AmbientOcclusionStatus.MAX;
          }

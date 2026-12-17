@@ -24,7 +24,7 @@ public class NoticeScreen extends Screen {
     protected void init() {
         this.addButton(new Button(this.width / 2 - 100, this.height / 2 + 50, 200, 20, I18n.format("Understood"), button -> {
             this.mc.gameSettings.hasReadIt = true;
-            this.mc.gameSettings.saveOptions(); // ChromiumClient: persist it, or the notice shows every launch
+            this.mc.gameSettings.saveOptions(); // Eaglercraft Online: persist it, or the notice shows every launch
             this.mc.displayGuiScreen(this.nextScreen);
         }));
 

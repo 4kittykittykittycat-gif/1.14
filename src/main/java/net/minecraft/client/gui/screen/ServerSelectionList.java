@@ -33,22 +33,22 @@ public class ServerSelectionList extends ExtendedList<ServerSelectionList.Entry>
     private final MultiplayerScreen owner;
     private final List<ServerSelectionList.NormalEntry> serverListInternet = Lists.newArrayList();
     private final ServerSelectionList.Entry lanScanEntry = new ServerSelectionList.LanScanEntry();
-    // ChromiumClient: Top Servers from Chromium Panel (chromiumclient.com/api/servers); they can't be moved, edited or deleted
-    private final List<ServerSelectionList.NormalEntry> chromiumTopServers = Lists.newArrayList();
-    private String chromiumTopKey = null;
+    // Eaglercraft Online: Top Servers from Eaglercraft Online Panel (eaglercraft.online/api/servers); they can't be moved, edited or deleted
+    private final List<ServerSelectionList.NormalEntry> eaglercraftOnlineTopServers = Lists.newArrayList();
+    private String eaglercraftOnlineTopKey = null;
     private final ServerSelectionList.Entry topServersHeader = new ServerSelectionList.HeaderEntry("Top Servers");
     private final ServerSelectionList.Entry yourServersHeader = new ServerSelectionList.HeaderEntry("Your Servers");
 
-    private boolean chromium$loadTopServers() {
-        List<String[]> list = chromium.ChromiumNet.topServers();
+    private boolean eaglercraftOnline$loadTopServers() {
+        List<String[]> list = eaglercraftonline.EaglercraftOnlineNet.topServers();
         StringBuilder k = new StringBuilder();
         for (String[] t : list) {
             k.append(t[0]).append('\u0001').append(t[1]).append('\u0002');
         }
         String key = k.toString();
-        if (key.equals(this.chromiumTopKey)) return false;
-        this.chromiumTopKey = key;
-        this.chromiumTopServers.clear();
+        if (key.equals(this.eaglercraftOnlineTopKey)) return false;
+        this.eaglercraftOnlineTopKey = key;
+        this.eaglercraftOnlineTopServers.clear();
         for (String[] t : list) {
             String addr = t[1];
             String lc = addr.toLowerCase();
@@ -58,14 +58,14 @@ public class ServerSelectionList extends ExtendedList<ServerSelectionList.Entry>
             ServerData d = new ServerData(t[0], addr, false);
             ServerSelectionList.NormalEntry e = new ServerSelectionList.NormalEntry(this.owner, d);
             e.top = true;
-            this.chromiumTopServers.add(e);
+            this.eaglercraftOnlineTopServers.add(e);
         }
         return true;
     }
 
     /** Called every tick by the screen: shows the Top Servers as soon as the site answers. */
-    public void chromium$tick() {
-        if (this.chromium$loadTopServers()) {
+    public void eaglercraftOnline$tick() {
+        if (this.eaglercraftOnline$loadTopServers()) {
             ServerSelectionList.Entry sel = this.getSelected();
             this.func_195094_h();
             if (sel != null && this.children().contains(sel)) {
@@ -81,10 +81,10 @@ public class ServerSelectionList extends ExtendedList<ServerSelectionList.Entry>
 
     private void func_195094_h() {
         this.clearEntries();
-        if (this.chromiumTopKey == null) this.chromium$loadTopServers();
-        if (!this.chromiumTopServers.isEmpty()) {
+        if (this.eaglercraftOnlineTopKey == null) this.eaglercraftOnline$loadTopServers();
+        if (!this.eaglercraftOnlineTopServers.isEmpty()) {
             this.addEntry(this.topServersHeader);
-            this.chromiumTopServers.forEach(this::addEntry);
+            this.eaglercraftOnlineTopServers.forEach(this::addEntry);
             if (!this.serverListInternet.isEmpty()) this.addEntry(this.yourServersHeader);
         }
         this.serverListInternet.forEach(this::addEntry);

@@ -1,7 +1,7 @@
 package net.minecraft.world.gen.area;
 
 /**
- * ChromiumClient: memo cache for biome-layer pixels, keyed by (x, z) ints.
+ * Eaglercraft Online: memo cache for biome-layer pixels, keyed by (x, z) ints.
  *
  * Replaces Long2IntLinkedOpenHashMap keyed by ChunkPos.asLong(x, z). Layer pixel values are pure
  * functions of (x, z) and the seed, so any cache policy returns identical results; this one is a

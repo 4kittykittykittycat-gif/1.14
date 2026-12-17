@@ -327,7 +327,7 @@ public class PlatformApplication {
     }
 
 
-	public static String chromiumCall(String fn, String arg) {
+	public static String eaglercraftOnlineCall(String fn, String arg) {
 		return null;
 	}
 }

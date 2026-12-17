@@ -157,14 +157,14 @@ public abstract class AbstractList<E extends AbstractList.AbstractListEntry<E>> 
         GlStateManager.disableFog();
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferbuilder = tessellator.getBuffer();
-        final boolean chromiumMenu = this.minecraft.world == null;
-        if (chromiumMenu) {
-            // ChromiumClient: see-through list over the panorama, like 26.2. Screens such as Singleplayer
+        final boolean eaglercraftOnlineMenu = this.minecraft.world == null;
+        if (eaglercraftOnlineMenu) {
+            // Eaglercraft Online: see-through list over the panorama, like 26.2. Screens such as Singleplayer
             // never draw a background of their own (vanilla relied on the list's dirt), so draw it for them.
             net.minecraft.client.gui.screen.Screen cs = this.minecraft.currentScreen;
-            if (cs != null && !cs.chromium$drewBackground) {
-                cs.chromium$renderMenuBackground();
-                cs.chromium$drewBackground = false;
+            if (cs != null && !cs.eaglercraftOnline$drewBackground) {
+                cs.eaglercraftOnline$renderMenuBackground();
+                cs.eaglercraftOnline$drewBackground = false;
             }
             GlStateManager.enableBlend();
             AbstractGui.fill(this.x0, this.y0, this.x1, this.y1, 0x66000000);
@@ -186,7 +186,7 @@ public abstract class AbstractList<E extends AbstractList.AbstractListEntry<E>> 
             this.renderHeader(k, l, tessellator);
         }
 
-        if (chromiumMenu) {
+        if (eaglercraftOnlineMenu) {
             // rows are clipped to the list (no dirt strips above and below to hide them)
             double sc = this.minecraft.mainWindow.getGuiScaleFactor();
             int fbh = this.minecraft.mainWindow.getFramebufferHeight();
@@ -198,7 +198,7 @@ public abstract class AbstractList<E extends AbstractList.AbstractListEntry<E>> 
         this.renderList(k, l, p_render_1_, p_render_2_, p_render_3_);
         }
         GlStateManager.disableDepthTest();
-        if (chromiumMenu) {
+        if (eaglercraftOnlineMenu) {
             AbstractGui.fill(this.x0, this.y0 - 1, this.x1, this.y0, 0x40FFFFFF);
             AbstractGui.fill(this.x0, this.y1, this.x1, this.y1 + 1, 0x40FFFFFF);
             GlStateManager.disableDepthTest();

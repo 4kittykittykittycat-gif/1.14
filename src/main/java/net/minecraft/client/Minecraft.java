@@ -353,7 +353,7 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
     private void init() {
         this.gameSettings = new GameSettings(this, this.gameDir);
         try {
-            chromium.ChromiumAccounts.applyName(); // signed-in account from the launcher or an earlier visit
+            eaglercraftonline.EaglercraftOnlineAccounts.applyName(); // signed-in account from the launcher or an earlier visit
         } catch (Throwable t) {
         }
         this.session = new Session(EaglerProfile.username, "1", "-", "legacy");
@@ -481,7 +481,7 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
         if (this.serverName != null) {
             this.displayGuiScreen(new ConnectingScreen(new MainMenuScreen(), this, this.serverName, this.serverPort));
         } else {
-            // ChromiumClient: go straight to the title screen instead of opening Edit Profile on every launch
+            // Eaglercraft Online: go straight to the title screen instead of opening Edit Profile on every launch
             Screen mainMenuScreen = this.gameSettings.hasReadIt ? new MainMenuScreen() : (new NoticeScreen("This port was NOT made by LAX1DUDE. Please keep your game updated for a better experience!",new MainMenuScreen()));
             if (!EagRuntime.getConfiguration().isForceProfanityFilter() && !this.gameSettings.hasShownProfanityFilter) {
                 mainMenuScreen = new GuiScreenContentWarning(mainMenuScreen);
@@ -904,7 +904,7 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
 
     public void updateDisplay(boolean limitFramerate) {
         this.profiler.startSection("display_update");
-        // ChromiumClient: the old waitFramerateLimit() never waited, so the Max Framerate setting and the
+        // Eaglercraft Online: the old waitFramerateLimit() never waited, so the Max Framerate setting and the
         // 60 FPS menu cap did nothing; hand the limit to the browser-side frame pacer instead
         this.mainWindow.update(this.gameSettings.fullscreen, limitFramerate && this.isFramerateLimited() ? this.getFramerateLimit() : 0);
         this.profiler.endSection();
@@ -940,7 +940,7 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
     }
 
     private int getFramerateLimit() {
-        // ChromiumClient: a paused game shows a frozen frame; redrawing it ~1000x/s (vsync off) only burns
+        // Eaglercraft Online: a paused game shows a frozen frame; redrawing it ~1000x/s (vsync off) only burns
         // CPU/GPU and churns memory, so pause screens are capped at 60 like the title menus
         if (this.world != null && this.currentScreen != null && this.currentScreen.isPauseScreen()) {
             return Math.min(60, this.mainWindow.getLimitFramerate());
@@ -2003,8 +2003,8 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
         return this.snooper;
     }
 
-    // ChromiumClient: the account picked in Edit Profile changes the name players see
-    public void chromium$setSession(Session s) {
+    // Eaglercraft Online: the account picked in Edit Profile changes the name players see
+    public void eaglercraftOnline$setSession(Session s) {
         this.session = s;
     }
 

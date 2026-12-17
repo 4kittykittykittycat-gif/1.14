@@ -48,7 +48,7 @@ public class MultiplayerScreen extends Screen {
         }
 
         this.children.add(this.serverListSelector);
-        // ChromiumClient: same Regions screen as 26.2 (Wisp region, Custom Wisp, LAN Relays)
+        // Eaglercraft Online: same Regions screen as 26.2 (Wisp region, Custom Wisp, LAN Relays)
         this.btnSelectServer = this.addButton(new Button(this.width / 2 - 154, this.height - 52, 100, 20, I18n.format("selectServer.select"), (p_214293_1_) -> {
             this.connectToSelected();
         }));
@@ -93,26 +93,26 @@ public class MultiplayerScreen extends Screen {
         this.func_214295_b();
     }
 
-    // ChromiumClient: the Regions chip in the top-left corner, as in 26.2
-    private boolean chromium$overChip(double mx, double my) {
+    // Eaglercraft Online: the Regions chip in the top-left corner, as in 26.2
+    private boolean eaglercraftOnline$overChip(double mx, double my) {
         return mx >= 4 && mx < 4 + 142 && my >= 3 && my < 3 + 28;
     }
 
-    private void chromium$renderRegionsChip(int mx, int my) {
-        boolean hover = this.chromium$overChip(mx, my);
+    private void eaglercraftOnline$renderRegionsChip(int mx, int my) {
+        boolean hover = this.eaglercraftOnline$overChip(mx, my);
         fill(4, 3, 146, 31, hover ? 0xFFC8C8D8 : 0xFF6A6A7A);
         fill(5, 4, 145, 30, 0xD0202028);
         fill(4, 3, 6, 31, 0xFF7B4DFF);
-        chromium.RegionsScreen.drawGlobe(11, 12);
+        eaglercraftonline.RegionsScreen.drawGlobe(11, 12);
         this.drawString(this.font, "Regions", 27, 6, 0xA0A0A0);
-        chromium.RegionsScreen.drawFlag(27, 18);
-        this.drawString(this.font, chromium.RegionsScreen.currentName(), 44, 18, 0xFFFFFF);
+        eaglercraftonline.RegionsScreen.drawFlag(27, 18);
+        this.drawString(this.font, eaglercraftonline.RegionsScreen.currentName(), 44, 18, 0xFFFFFF);
     }
 
     public boolean mouseClicked(double mx, double my, int button) {
-        if (button == 0 && this.chromium$overChip(mx, my)) {
+        if (button == 0 && this.eaglercraftOnline$overChip(mx, my)) {
             this.mc.getSoundHandler().play(net.minecraft.client.audio.SimpleSound.master(net.minecraft.util.SoundEvents.UI_BUTTON_CLICK, 1.0F));
-            this.mc.displayGuiScreen(new chromium.RegionsScreen(this));
+            this.mc.displayGuiScreen(new eaglercraftonline.RegionsScreen(this));
             return true;
         }
         return super.mouseClicked(mx, my, button);
@@ -120,7 +120,7 @@ public class MultiplayerScreen extends Screen {
 
     public void tick() {
         super.tick();
-        if (this.serverListSelector != null) this.serverListSelector.chromium$tick();
+        if (this.serverListSelector != null) this.serverListSelector.eaglercraftOnline$tick();
 
         this.oldServerPinger.pingPendingNetworks();
     }
@@ -199,7 +199,7 @@ public class MultiplayerScreen extends Screen {
         this.hoveringText = null;
         this.renderBackground();
         this.serverListSelector.render(p_render_1_, p_render_2_, p_render_3_);
-        this.chromium$renderRegionsChip(p_render_1_, p_render_2_);
+        this.eaglercraftOnline$renderRegionsChip(p_render_1_, p_render_2_);
         this.drawCenteredString(this.font, this.title.getFormattedText(), this.width / 2, 20, 16777215);
         super.render(p_render_1_, p_render_2_, p_render_3_);
         if (this.hoveringText != null) {

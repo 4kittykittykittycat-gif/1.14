@@ -232,7 +232,7 @@ async function initializeContext() {
 		}
 	};
 	
-	// ChromiumClient: on desktop, don't block startup on a "press any key" screen. Create the audio
+	// Eaglercraft Online: on desktop, don't block startup on a "press any key" screen. Create the audio
 	// context now (browsers start it suspended until a user gesture) and resume it on first input.
 	if(!isLikelyMobileBrowser) {
 		createAudioContext();

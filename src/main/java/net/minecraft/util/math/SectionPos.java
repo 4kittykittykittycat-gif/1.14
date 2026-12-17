@@ -57,7 +57,7 @@ public class SectionPos extends Vec3i {
         return chunkCoord << 4;
     }
 
-    // ChromiumClient: vanilla 22/20/22-bit layout computed on 32-bit halves (bit-for-bit identical,
+    // Eaglercraft Online: vanilla 22/20/22-bit layout computed on 32-bit halves (bit-for-bit identical,
     // far fewer emulated 64-bit operations under TeaVM)
     public static int extractX(long packed) {
         return ((int) (packed >>> 32)) >> 10;

@@ -26,9 +26,9 @@ public class ServerPinger {
         if (server.pingSentTime <= 0l) {
             server.pingSentTime = Util.milliTime();
             server.pingToServer = -2l;
-            // ChromiumClient: a plain address (donutsmp.net) used to go to new WebSocket("donutsmp.net") and fail,
-            // which is why servers showed no MOTD or icon. Resolve it like a join does; Bedrock accounts ping over Bedrock.
-            String addr = net.lax1dude.eaglercraft.socket.AddressResolver.resolveURI(chromium.ChromiumAccounts.bedrockRoute(server.serverIP, false));
+            // Eaglercraft Online: a plain address (donutsmp.net) used to go to new WebSocket("donutsmp.net") and fail,
+            // which is why servers showed no MOTD or icon. Resolve it like a join does.
+            String addr = net.lax1dude.eaglercraft.socket.AddressResolver.resolveURI(server.serverIP);
             server.currentQuery = ServerQueryDispatch.sendServerQuery(addr, "MOTD");
             if (server.currentQuery == null) {
                 server.pingToServer = -1l;

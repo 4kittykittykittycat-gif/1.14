@@ -92,7 +92,7 @@ public class NetworkHandler {
     public static final List<SocialNotification> activeNotifications = new ArrayList<>();
 
     public static void connect() {
-        // ChromiumClient: friends/socials are removed; never connect to any socials server
+        // Eaglercraft Online: friends/socials are removed; never connect to any socials server
         if (true) return;
         if (webSocket != null && webSocket.isOpen()) return;
         if (isConnecting || connectAttempts >= MAX_CONNECT_ATTEMPTS) return;

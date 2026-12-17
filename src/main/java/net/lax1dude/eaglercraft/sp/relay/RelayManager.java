@@ -383,7 +383,7 @@ public class RelayManager {
 		defaultRelays.add(new RelayEntry("wss://relay.deev.is/", "lax1dude relay #1", true));
 		defaultRelays.add(new RelayEntry("wss://relay.lax1dude.net/", "lax1dude relay #2", false));
 		defaultRelays.add(new RelayEntry("wss://relay.shhnowisnottheti.me/", "ayunami relay #1", false));
-		defaultRelays.add(new RelayEntry("wss://eagler-minecraft-relay.u2471966200.workers.dev/", "Chromium relay", false));
+		defaultRelays.add(new RelayEntry("wss://eagler-minecraft-relay.u2471966200.workers.dev/", "Eaglercraft Online relay", false));
 		eee: for(int i = 0, l = defaultRelays.size(); i < l; ++i) {
 			RelayEntry etr = defaultRelays.get(i);
 			for(int j = 0, l2 = relays.size(); j < l2; ++j) {
