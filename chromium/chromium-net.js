@@ -108,3 +108,161 @@
 		} catch (e) { return ""; }
 	};
 })();
+
+/* Chromium accounts: Java (Microsoft), Bedrock (Microsoft/Xbox), Offline, or the Chromium profile (default).
+   Sign-in is microsoft.com/link with a device code; requests go through the Wisp server, so no proxy is needed.
+   Only the Microsoft refresh token is kept, and it is renewed on every start, so the sign-in doesn't run out.
+   Shared keys: chromium.accounts, chromium.account.active (same in the launcher and every version). */
+(function () {
+	"use strict";
+	if (window.__chromiumAcct114) return;
+	window.__chromiumAcct114 = true;
+	var KEY = "chromium.accounts", ACTIVE = "chromium.account.active";
+	var TITLES = { java: "00000000441cc96b", bedrock: "0000000048183522" };
+	var SCOPE = "service::user.auth.xboxlive.com::MBI_SSL";
+	function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+	function put(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }
+	function list() { try { var l = JSON.parse(get(KEY) || "[]"); return l && l.length != null ? l : []; } catch (e) { return []; } }
+	function save(l) { put(KEY, JSON.stringify(l)); }
+	function active() { var id = get(ACTIVE), l = list(); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+	function waitFetch() {
+		return new Promise(function (res) {
+			var n = 0;
+			(function t() { if (typeof window.__wispcraftFetch === "function") res(window.__wispcraftFetch); else if (++n > 600) res(window.fetch.bind(window)); else setTimeout(t, 100); })();
+		});
+	}
+	async function req(url, opt) { var f = await waitFetch(); return f(url, opt); }
+	function form(o) { return Object.keys(o).map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(o[k]); }).join("&"); }
+	async function postForm(url, o) {
+		var r = await req(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form(o) });
+		return r.json();
+	}
+	async function postJson(url, o, extra) {
+		var h = { "Content-Type": "application/json", Accept: "application/json" };
+		if (extra) for (var k in extra) h[k] = extra[k];
+		var r = await req(url, { method: "POST", headers: h, body: JSON.stringify(o) });
+		var t = await r.text();
+		var j = null; try { j = JSON.parse(t); } catch (e) { }
+		return { status: r.status, json: j };
+	}
+	var XERR = { 2148916233: "This Microsoft account has no Xbox profile yet. Sign in once at xbox.com to make one.", 2148916235: "Xbox Live isn't available in this account's country.", 2148916238: "This is a child account: an adult has to add it to a Microsoft family first." };
+	async function xbl(msAccess, rp) {
+		var u = await postJson("https://user.auth.xboxlive.com/user/authenticate", { Properties: { AuthMethod: "RPS", SiteName: "user.auth.xboxlive.com", RpsTicket: "t=" + msAccess }, RelyingParty: "http://auth.xboxlive.com", TokenType: "JWT" }, { "x-xbl-contract-version": "1" });
+		if (!u.json || !u.json.Token) throw new Error("Xbox Live didn't accept the sign-in (" + u.status + ")");
+		var x = await postJson("https://xsts.auth.xboxlive.com/xsts/authorize", { Properties: { SandboxId: "RETAIL", UserTokens: [u.json.Token] }, RelyingParty: rp, TokenType: "JWT" }, { "x-xbl-contract-version": "1" });
+		if (x.json && x.json.XErr) throw new Error(XERR[x.json.XErr] || ("Xbox error " + x.json.XErr));
+		if (!x.json || !x.json.Token) throw new Error("Xbox Live didn't give a token (" + x.status + ")");
+		var c = (x.json.DisplayClaims && x.json.DisplayClaims.xui && x.json.DisplayClaims.xui[0]) || {};
+		return { token: x.json.Token, uhs: c.uhs, gtg: c.gtg, xid: c.xid };
+	}
+	async function refreshMs(acct) {
+		var t = await postForm("https://login.live.com/oauth20_token.srf", { client_id: TITLES[acct.kind], grant_type: "refresh_token", refresh_token: acct.refresh, scope: SCOPE });
+		if (!t.access_token) throw new Error("Microsoft sign-in ended. Sign in again.");
+		return t;
+	}
+	// Java: Microsoft -> Xbox -> Minecraft token and profile
+	async function javaFromMs(msAccess) {
+		var x = await xbl(msAccess, "rp://api.minecraftservices.com/");
+		var m = await postJson("https://api.minecraftservices.com/authentication/login_with_xbox", { identityToken: "XBL3.0 x=" + x.uhs + ";" + x.token });
+		if (!m.json || !m.json.access_token) throw new Error("Minecraft didn't accept the Xbox sign-in (" + m.status + ")");
+		var pr = await req("https://api.minecraftservices.com/minecraft/profile", { headers: { Authorization: "Bearer " + m.json.access_token } });
+		var p = null; try { p = await pr.json(); } catch (e) { }
+		if (!p || !p.id || !p.name) throw new Error("This Microsoft account doesn't own Minecraft: Java Edition.");
+		return { token: m.json.access_token, expires: Date.now() + (m.json.expires_in || 86400) * 1000, id: p.id, name: p.name };
+	}
+	async function bedrockFromMs(msAccess) {
+		var x = await xbl(msAccess, "http://xboxlive.com");
+		if (!x.gtg) throw new Error("No gamertag on this account.");
+		return { name: x.gtg, xuid: x.xid || "" };
+	}
+	var session = { token: "", expires: 0, user: null };
+	function applyJava(j) {
+		session.token = j.token; session.expires = j.expires; session.user = { id: j.id, name: j.name };
+		if (typeof window.__wispcraftSetAuth === "function") window.__wispcraftSetAuth(j.token, session.user);
+		else setTimeout(function () { applyJava(j); }, 200);
+	}
+	function clearJava() {
+		session.token = ""; session.user = null;
+		if (typeof window.__wispcraftSetAuth === "function") window.__wispcraftSetAuth("", null);
+	}
+	async function renew(acct) {
+		// new access and refresh token each time, so the saved sign-in never gets old
+		var t = await refreshMs(acct);
+		var l = list();
+		for (var i = 0; i < l.length; i++) if (l[i].id === acct.id) { if (t.refresh_token) l[i].refresh = t.refresh_token; l[i].renewed = Date.now(); }
+		save(l);
+		if (acct.kind === "java") { var j = await javaFromMs(t.access_token); applyJava(j); return j.name; }
+		var b = await bedrockFromMs(t.access_token); return b.name;
+	}
+	var state = { s: "idle", code: "", url: "", msg: "", name: "" };
+	var gen = 0;
+	window.__chromiumAcctStart = function (kind) {
+		kind = kind === "bedrock" ? "bedrock" : "java";
+		var my = ++gen;
+		state = { s: "busy", code: "", url: "", msg: "Getting a code from Microsoft...", name: "" };
+		(async function () {
+			try {
+				var d = await postForm("https://login.live.com/oauth20_connect.srf", { client_id: TITLES[kind], scope: SCOPE, response_type: "device_code" });
+				if (!d.user_code || !d.device_code) throw new Error("Microsoft didn't give a code. Try again.");
+				if (my !== gen) return;
+				state = { s: "wait", code: d.user_code, url: d.verification_uri || "https://www.microsoft.com/link", msg: "", name: "" };
+				var until = Date.now() + (d.expires_in || 900) * 1000, every = Math.max(2, d.interval || 5) * 1000, tok = null;
+				while (!tok && Date.now() < until) {
+					await new Promise(function (r) { setTimeout(r, every); });
+					if (my !== gen) return;
+					var t = await postForm("https://login.live.com/oauth20_token.srf", { client_id: TITLES[kind], grant_type: "urn:ietf:params:oauth:grant-type:device_code", device_code: d.device_code });
+					if (t.access_token) tok = t;
+					else if (t.error && t.error !== "authorization_pending" && t.error !== "slow_down") throw new Error(t.error === "expired_token" ? "The code ran out. Try again." : (t.error_description || t.error));
+				}
+				if (!tok) throw new Error("The code ran out. Try again.");
+				state = { s: "busy", code: "", url: "", msg: "Signing in to " + (kind === "java" ? "Minecraft" : "Xbox") + "...", name: "" };
+				var info = kind === "java" ? await javaFromMs(tok.access_token) : await bedrockFromMs(tok.access_token);
+				var id = kind + ":" + (kind === "java" ? info.id : (info.xuid || info.name));
+				var l = list().filter(function (a) { return a.id !== id; });
+				l.push({ id: id, kind: kind, name: info.name, uuid: info.id || "", xuid: info.xuid || "", refresh: tok.refresh_token || "", added: Date.now(), renewed: Date.now() });
+				save(l); put(ACTIVE, id);
+				if (kind === "java") applyJava(info); else clearJava();
+				if (my === gen) state = { s: "done", code: "", url: "", msg: "", name: info.name };
+				try { window.dispatchEvent(new CustomEvent("chromium-account", { detail: { id: id } })); } catch (e) { }
+			} catch (e) {
+				if (my === gen) state = { s: "error", code: "", url: "", msg: String(e && e.message || e), name: "" };
+			}
+		})();
+		return "ok";
+	};
+	window.__chromiumAcctCancel = function () { gen++; state = { s: "idle", code: "", url: "", msg: "", name: "" }; return "ok"; };
+	window.__chromiumAcctState = function () { return [state.s, state.code, state.url, state.msg, state.name].join("\t"); };
+	window.__chromiumAcctList = function () {
+		var a = active();
+		return list().map(function (x) { return [x.id, x.kind, x.name, a && a.id === x.id ? "1" : "0"].join("\t"); }).join("\n");
+	};
+	window.__chromiumAcctActive = function () { var a = active(); return a ? a.kind + "\t" + a.name : "default\t"; };
+	window.__chromiumAcctOffline = function (name) {
+		name = String(name || "").replace(/[^A-Za-z0-9_]/g, "").slice(0, 16);
+		if (name.length < 3) return "bad";
+		var id = "offline:" + name.toLowerCase();
+		var l = list().filter(function (a) { return a.id !== id; });
+		l.push({ id: id, kind: "offline", name: name, added: Date.now() });
+		save(l); put(ACTIVE, id); clearJava();
+		return "ok";
+	};
+	window.__chromiumAcctUse = function (id) {
+		if (!id || id === "default") { put(ACTIVE, null); clearJava(); return "ok"; }
+		var l = list(), a = null;
+		for (var i = 0; i < l.length; i++) if (l[i].id === id) a = l[i];
+		if (!a) return "missing";
+		put(ACTIVE, id);
+		if (a.kind === "offline") { clearJava(); return "ok"; }
+		clearJava();
+		renew(a).catch(function (e) { console.warn("[Chromium] account", e); });
+		return "ok";
+	};
+	window.__chromiumGetKV = function (k) { return get("chromium.kv." + k) || ""; };
+	window.__chromiumSetKV = function (kv) { var i = String(kv).indexOf("\t"); if (i > 0) put("chromium.kv." + kv.slice(0, i), kv.slice(i + 1)); return "ok"; };
+	window.__chromiumCopy = function (t) { try { navigator.clipboard.writeText(t); return "ok"; } catch (e) { return "no"; } };
+	window.__chromiumAcctSession = function () { return session.user ? session.user.name : ""; };
+	// sign back in on every start (no sign-out button, same as EaglerRock)
+	var a0 = active();
+	if (a0 && a0.kind !== "offline" && a0.refresh) renew(a0).catch(function (e) { console.warn("[Chromium] account", e); });
+	setInterval(function () { var a = active(); if (a && a.kind === "java" && a.refresh && session.expires && session.expires - Date.now() < 3600000) renew(a).catch(function () { }); }, 600000);
+})();

@@ -159,7 +159,13 @@ public abstract class AbstractList<E extends AbstractList.AbstractListEntry<E>> 
         BufferBuilder bufferbuilder = tessellator.getBuffer();
         final boolean chromiumMenu = this.minecraft.world == null;
         if (chromiumMenu) {
-            // ChromiumClient: see-through list over the panorama, like 26.2
+            // ChromiumClient: see-through list over the panorama, like 26.2. Screens such as Singleplayer
+            // never draw a background of their own (vanilla relied on the list's dirt), so draw it for them.
+            net.minecraft.client.gui.screen.Screen cs = this.minecraft.currentScreen;
+            if (cs != null && !cs.chromium$drewBackground) {
+                cs.chromium$renderMenuBackground();
+                cs.chromium$drewBackground = false;
+            }
             GlStateManager.enableBlend();
             AbstractGui.fill(this.x0, this.y0, this.x1, this.y1, 0x66000000);
             GlStateManager.enableTexture();

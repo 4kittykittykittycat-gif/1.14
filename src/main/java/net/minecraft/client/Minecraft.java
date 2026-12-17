@@ -352,6 +352,10 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
 
     private void init() {
         this.gameSettings = new GameSettings(this, this.gameDir);
+        try {
+            chromium.ChromiumAccounts.applyName(); // signed-in account from the launcher or an earlier visit
+        } catch (Throwable t) {
+        }
         this.session = new Session(EaglerProfile.username, "1", "-", "legacy");
         this.creativeSettings = new CreativeSettings(this.gameDir, this.dataFixer);
         this.startTimerHackThread();
@@ -1997,6 +2001,11 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
 
     public Snooper getSnooper() {
         return this.snooper;
+    }
+
+    // ChromiumClient: the account picked in Edit Profile changes the name players see
+    public void chromium$setSession(Session s) {
+        this.session = s;
     }
 
     public Session getSession() {

@@ -545,7 +545,11 @@ public abstract class Screen extends FocusableGui implements IRenderable {
     // ChromiumClient: menus outside a world show the turning panorama with a dark tint (the 26.2 look), not dirt
     private static long chromium$lastPanoramaFrame = -1L;
 
+    /** true once this screen drew the menu background itself (lists then don't draw it again) */
+    public boolean chromium$drewBackground;
+
     public void chromium$renderMenuBackground() {
+        this.chromium$drewBackground = true;
         GlStateManager.disableLighting();
         GlStateManager.disableFog();
         GlStateManager.enableTexture();
