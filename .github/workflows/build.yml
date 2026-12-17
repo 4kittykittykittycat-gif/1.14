@@ -23,6 +23,7 @@ jobs:
       - name: Build offline download (JS)
         run: |
           chmod +x gradlew
+          U=$(tr -dc 0-9 < chromium/VERSION); sed -i "s/ U[0-9]* by maz_35\"/ U$U by maz_35\"/" src/main/java/net/minecraft/client/gui/screen/MainMenuScreen.java
           ./gradlew target_teavm_javascript:makeMainOfflineDownload
 
       - name: Build WASM-GC client bundle
@@ -44,6 +45,9 @@ jobs:
           for f in /tmp/out/*.html; do
             case "$f" in */WASM_*) python3 chromium/inject.py "$f" --wisp ;; *) python3 chromium/inject.py "$f" ;; esac
           done
+          # Chromium version name: Chromium-Client-1.14.4-U<n>.html (chromium/VERSION; +1 every update)
+          U=$(tr -dc 0-9 < chromium/VERSION)
+          cp /tmp/out/WASM_Eaglercraft_1.14.4_WASM-GC_Offline_Download.html "/tmp/out/Chromium-Client-1.14.4-U$U.html"
           ls -la /tmp/out
           cd /tmp/out
           git init -q -b builds
