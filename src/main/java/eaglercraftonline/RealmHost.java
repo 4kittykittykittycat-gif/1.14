@@ -32,6 +32,7 @@ public final class RealmHost {
 	private static String code = "";
 	private static String error = "";
 	private static long lastInfo = 0L;
+	private static boolean iconSent = false;
 	private static final Map<String, Stream> streams = new HashMap<>();
 
 	private static final class Stream {
@@ -91,6 +92,8 @@ public final class RealmHost {
 		hosting = true;
 		isPublic = makePublic;
 		isSecure = secureMode;
+		iconSent = false;
+		lastInfo = 0L;
 		code = "";
 		error = "";
 		return true;
@@ -170,7 +173,9 @@ public final class RealmHost {
 		long now = System.currentTimeMillis();
 		if (now - lastInfo >= 5000L) {
 			lastInfo = now;
-			EaglercraftOnlineNet.call("__eaglercraftOnlineRealmInfo", String.valueOf(players()));
+			String icon = iconSent || !isPublic ? "" : worldIcon();
+			if (!icon.isEmpty()) iconSent = true;
+			EaglercraftOnlineNet.call("__eaglercraftOnlineRealmInfo", players() + (icon.isEmpty() ? "" : "|" + icon));
 		}
 	}
 
@@ -317,6 +322,42 @@ public final class RealmHost {
 		Stream s = streams.remove(ch);
 		if (s != null) EaglercraftOnlineNet.call("__eaglercraftOnlineRealmCloseStream", s.id);
 		return true;
+	}
+
+	/**
+	 * The world's own snapshot (the picture Minecraft takes a few seconds after you spawn, shown in the world list),
+	 * shrunk to 32x32 RGB and base64'd for the public Realms list. Empty if the world has none yet.
+	 */
+	private static String worldIcon() {
+		try {
+			String folder = Minecraft.getInstance().currentWorldFolderName;
+			if (folder == null) return "";
+			net.lax1dude.eaglercraft.internal.vfs2.VFile2 f = net.peyton.eagler.fs.WorldsDB.newVFile(folder, "icon.raw");
+			if (!f.exists()) return "";
+			byte[] raw = f.getAllBytes();
+			if (raw == null || raw.length != 128 * 128 * 4) return "";
+			byte[] out = new byte[32 * 32 * 3];
+			for (int y = 0; y < 32; y++) {
+				for (int x = 0; x < 32; x++) {
+					int r = 0, g = 0, b = 0;
+					for (int dy = 0; dy < 4; dy++) {
+						for (int dx = 0; dx < 4; dx++) {
+							int o = (((y * 4 + dy) * 128) + (x * 4 + dx)) * 4;
+							r += raw[o] & 0xFF;
+							g += raw[o + 1] & 0xFF;
+							b += raw[o + 2] & 0xFF;
+						}
+					}
+					int o = (y * 32 + x) * 3;
+					out[o] = (byte) (r / 16);
+					out[o + 1] = (byte) (g / 16);
+					out[o + 2] = (byte) (b / 16);
+				}
+			}
+			return java.util.Base64.getEncoder().encodeToString(out);
+		} catch (Throwable t) {
+			return "";
+		}
 	}
 
 	/** Banned names for the host's Players screen (filled by the server's reply to /realm bans). */

@@ -399,7 +399,7 @@
 	function send(f) { if (host && host.writer && !host.closed) host.writer.write(f).catch(function () { }); }
 	window.__eaglercraftOnlineRealmSend = function (arg) { var i = arg.indexOf("\t"); send(frame(3, +arg.slice(0, i), unb64(arg.slice(i + 1)))); return ""; };
 	window.__eaglercraftOnlineRealmCloseStream = function (id) { send(frame(4, +id)); return ""; };
-	window.__eaglercraftOnlineRealmInfo = function (players) { send(frame(6, 0, new TextEncoder().encode(JSON.stringify({ players: +players || 0 })))); return ""; };
+	window.__eaglercraftOnlineRealmInfo = function (arg) { var p = String(arg).split("|"), info = { players: +p[0] || 0 }; if (p[1]) info.icon = p[1]; send(frame(6, 0, new TextEncoder().encode(JSON.stringify(info)))); return ""; };
 	window.__eaglercraftOnlineRealmStop = function () { if (host) { host.closed = true; try { host.writer && host.writer.close(); } catch (e) { } } host = null; return ""; };
 	window.__eaglercraftOnlineRealmAddr = function (code) {
 		code = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
@@ -410,7 +410,7 @@
 		if (!list.loading && Date.now() - list.at > 15000) {
 			list.loading = true;
 			fetch(API + "/api/realms", { credentials: "omit", cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
-				list.text = (d && d.realms || []).map(function (r) { return [r.code, r.version, r.mode, r.players, r.max, r.secure ? 1 : 0].join("\t"); }).join("\n");
+				list.text = (d && d.realms || []).map(function (r) { return [r.code, r.version, r.mode, r.players, r.max, r.secure ? 1 : 0, /^[A-Za-z0-9+\/=]{100,4200}$/.test(r.icon || "") ? r.icon : ""].join("\t"); }).join("\n");
 				list.at = Date.now(); list.loading = false;
 			}, function () { list.at = Date.now(); list.loading = false; });
 		}

@@ -58,7 +58,7 @@ public class RealmsScreen extends Screen {
 		for (String line : t.split("\n")) {
 			String[] p = line.split("\t", -1);
 			if (p.length >= 5 && !p[0].isEmpty()) {
-				Entry e = new Entry(p[0], p[1], p[2], p[3], p[4], p.length > 5 && "1".equals(p[5]));
+				Entry e = new Entry(p[0], p[1], p[2], p[3], p[4], p.length > 5 && "1".equals(p[5]), p.length > 6 ? p[6] : "");
 				this.list.add(e);
 				if (p[0].equals(sel)) this.list.setSelected(e);
 			}
@@ -95,6 +95,43 @@ public class RealmsScreen extends Screen {
 			this.drawCenteredString(this.font, "\u00a77Got a code? Use Join with Code.", this.width / 2, this.height / 2, 0xFFFFFF);
 		}
 		super.render(mx, my, pt);
+	}
+
+	private static final java.util.Map<String, ResourceLocation> ICONS = new java.util.HashMap<>();
+
+	/** The realm's world snapshot (32x32 RGB, base64) as a texture, cached per code+picture. Null if none. */
+	static ResourceLocation iconTexture(String code, String b64) {
+		if (b64 == null || b64.isEmpty()) return null;
+		String key = code + ":" + b64.hashCode();
+		ResourceLocation cached = ICONS.get(key);
+		if (cached != null) return cached;
+		try {
+			byte[] px = java.util.Base64.getDecoder().decode(b64);
+			if (px.length != 32 * 32 * 3) return null;
+			net.minecraft.client.renderer.texture.NativeImage img = new net.minecraft.client.renderer.texture.NativeImage(32, 32, false);
+			for (int y = 0; y < 32; y++) {
+				for (int x = 0; x < 32; x++) {
+					int o = (y * 32 + x) * 3;
+					img.setPixelRGBA(x, y, 0xFF000000 | ((px[o + 2] & 0xFF) << 16) | ((px[o + 1] & 0xFF) << 8) | (px[o] & 0xFF));
+				}
+			}
+			ResourceLocation loc = new ResourceLocation("eaglercraftonline", "realm_icon/" + Integer.toHexString(key.hashCode()));
+			Minecraft.getInstance().getTextureManager().loadTexture(loc, new net.minecraft.client.renderer.texture.DynamicTexture(img));
+			ICONS.put(key, loc);
+			return loc;
+		} catch (Throwable t) {
+			return null;
+		}
+	}
+
+	static void drawLock(int x, int y) {
+		AbstractGui.fill(x + 21, y + 17, x + 30, y + 18, 0xFF404040);
+		AbstractGui.fill(x + 22, y + 13, x + 24, y + 18, 0xFF404040);
+		AbstractGui.fill(x + 27, y + 13, x + 29, y + 18, 0xFF404040);
+		AbstractGui.fill(x + 22, y + 12, x + 29, y + 14, 0xFF404040);
+		AbstractGui.fill(x + 20, y + 18, x + 31, y + 27, 0xFF303030);
+		AbstractGui.fill(x + 21, y + 19, x + 30, y + 26, 0xFFE8B830);
+		AbstractGui.fill(x + 25, y + 21, x + 26, y + 24, 0xFF6A4A10);
 	}
 
 	/** A little world picture (sky, sun, grass, dirt) tinted per realm, with a padlock for Secure realms. */
@@ -159,8 +196,13 @@ public class RealmsScreen extends Screen {
 		final boolean secure;
 		private long lastClick;
 
-		Entry(String code, String version, String mode, String players, String max, boolean secure) {
+		final String icon;
+		private ResourceLocation iconTex = null;
+		private boolean iconTried = false;
+
+		Entry(String code, String version, String mode, String players, String max, boolean secure, String icon) {
 			this.secure = secure;
+			this.icon = icon;
 			this.code = code;
 			this.version = version;
 			this.mode = mode;
@@ -170,7 +212,18 @@ public class RealmsScreen extends Screen {
 
 		public void render(int idx, int top, int left, int width, int height, int mx, int my, boolean hover, float pt) {
 			Minecraft mc = RealmsScreen.this.mc;
-			drawIcon(left, top, this.code, this.secure);
+			if (!this.iconTried) {
+				this.iconTried = true;
+				this.iconTex = iconTexture(this.code, this.icon);
+			}
+			if (this.iconTex != null) {
+				mc.getTextureManager().bindTexture(this.iconTex);
+				GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+				AbstractGui.blit(left, top, 0.0F, 0.0F, 32, 32, 32, 32);
+				if (this.secure) drawLock(left, top);
+			} else {
+				drawIcon(left, top, this.code, this.secure);
+			}
 			mc.fontRenderer.drawString("Realm " + this.code.toLowerCase(), (float) (left + 35), (float) (top + 1), 0xFFFFFF);
 			mc.fontRenderer.drawString("\u00a77" + this.version + "  \u00b7  " + modeName(this.mode), (float) (left + 35), (float) (top + 12), 0xFFFFFF);
 			mc.fontRenderer.drawString((this.secure ? "\u00a7aSecure \u00a78\u00b7 " : "\u00a76Not secure \u00a78\u00b7 ") + "\u00a78" + this.code.toLowerCase() + ".eaglerhost.xyz", (float) (left + 35), (float) (top + 23), 0xFFFFFF);
