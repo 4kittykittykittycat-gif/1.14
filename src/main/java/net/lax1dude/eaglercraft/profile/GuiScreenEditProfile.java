@@ -79,7 +79,7 @@ public class GuiScreenEditProfile extends Screen {
         usernameField.setText(EaglerProfile.username);
         usernameField.setMaxStringLength(16);
         selectedSlot = EaglerProfile.presetSkinId == -1 ? customSkinId : (EaglerProfile.presetSkinId + customSkins.size());
-        addButton(new Button(width / 2 - 100, height / 6 + 168, 200, 20, I18n.format("gui.done"), (btn) -> {
+        addButton(new Button(width / 2 - 100, Math.min(height / 6 + 168, height - 48), 200, 20, I18n.format("gui.done"), (btn) -> {
             safeProfile();
             this.mc.gameSettings.saveOptions();
             eaglercraftonline.EaglercraftOnlineAccounts.applyName();
@@ -91,15 +91,15 @@ public class GuiScreenEditProfile extends Screen {
             }
         }));
         // Eaglercraft Online: right under Done, same size
-        addButton(new Button(width / 2 - 100, Math.min(height / 6 + 192, height - 22), 200, 20, "Sign in with Microsoft", (btn) -> {
+        addButton(new Button(width / 2 - 100, Math.min(height / 6 + 168, height - 48) + 24, 200, 20, "Sign in with Microsoft", (btn) -> {
             safeProfile();
             this.mc.gameSettings.saveOptions();
             this.mc.displayGuiScreen(new eaglercraftonline.AccountsScreen(this));
         }));
-        addButton(new Button(width / 2 - 21, height / 6 + 110, 71, 20, I18n.format("editProfile.addSkin"), (btn) -> {
+        Button eoAddSkin = addButton(new Button(width / 2 - 21, height / 6 + 110, 71, 20, I18n.format("editProfile.addSkin"), (btn) -> {
             EagRuntime.displayFileChooser("image/png", "png");
         }));
-        addButton(new Button(width / 2 - 21 + 71, height / 6 + 110, 72, 20, I18n.format("editProfile.clearSkin"), (btn) -> {
+        Button eoClearSkin = addButton(new Button(width / 2 - 21 + 71, height / 6 + 110, 72, 20, I18n.format("editProfile.clearSkin"), (btn) -> {
             clearCustomSkins();
             safeProfile();
             this.mc.gameSettings.saveOptions();
@@ -109,10 +109,8 @@ public class GuiScreenEditProfile extends Screen {
         updateOptions();
         // Eaglercraft Online: an account with its own skin (Java, or the launcher's profile) keeps that skin and name
         if (eaglercraftonline.EaglercraftOnlineAccounts.skinLocked()) {
-            for (net.minecraft.client.gui.widget.Widget wdg : this.buttons) {
-                String m = wdg.getMessage();
-                if (m.equals(I18n.format("editProfile.addSkin")) || m.equals(I18n.format("editProfile.clearSkin"))) wdg.active = false;
-            }
+            eoAddSkin.active = false;
+            eoClearSkin.active = false;
         }
         String[] eoAcct = eaglercraftonline.EaglercraftOnlineAccounts.active();
         if (!"default".equals(eoAcct[0]) && eoAcct[1] != null && !eoAcct[1].isEmpty()) {
