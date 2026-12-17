@@ -315,3 +315,86 @@
 	setInterval(function () { if (inLauncher) return; var a = active(); if (a && a.kind === "java" && a.refresh && session.expires && session.expires - Date.now() < 3600000) renew(a).catch(function () { }); }, 600000);
 })();
 
+
+/* Eaglercraft Online Realms: host a world for players on any version (and real Minecraft Java) through the
+   region's Realms hub, and list public realms. Realms never carry a world name, only a code. */
+(function () {
+	"use strict";
+	var HOST_PORT = 25566, JOIN_PORT = 25565;
+	var API = (location.protocol === "https:" && /(^|\.)(eaglercraft\.online|eaglercraftonline\.com|chromiumclient\.com)$/.test(location.hostname)) ? "" : "https://eaglercraft.online";
+	function regionIp() {
+		var w = (typeof window.__eaglercraftOnlineGetWisp === "function" ? window.__eaglercraftOnlineGetWisp() : "") || "";
+		var m = /^wss?:\/\/(\d{1,3}-\d{1,3}-\d{1,3}-\d{1,3})\.sslip\.io/i.exec(w);
+		return m ? m[1] : "140-82-13-220";
+	}
+	function b64(u8) { var s = ""; for (var i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s); }
+	function unb64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+	function frame(type, stream, data) {
+		data = data || new Uint8Array(0);
+		var f = new Uint8Array(9 + data.length), dv = new DataView(f.buffer);
+		f[0] = type; dv.setUint32(1, stream >>> 0); dv.setUint32(5, data.length); f.set(data, 9);
+		return f;
+	}
+	var host = null; // { writer, events: [], code }
+	window.__eaglercraftOnlineRealmHost = function (arg) {
+		if (host) return "busy";
+		var p = String(arg).split("|"); // public|proto|version|mode|max
+		var h = { writer: null, events: [], code: "", closed: false };
+		host = h;
+		(async function () {
+			try {
+				if (typeof window.__wispcraftTcp !== "function") throw new Error("Realms need the region connection (Wisp).");
+				var conn = await window.__wispcraftTcp(regionIp() + ".sslip.io:" + HOST_PORT);
+				h.writer = conn.write.getWriter();
+				var hello = new TextEncoder().encode(JSON.stringify({ public: p[0] === "1", proto: +p[1], version: p[2], mode: p[3], max: +p[4] || 8 }));
+				await h.writer.write(frame(1, 0, hello));
+				var reader = conn.read.getReader(), acc = new Uint8Array(0);
+				for (;;) {
+					var r = await reader.read();
+					if (r.done || h.closed) break;
+					var chunk = r.value instanceof Uint8Array ? r.value : new Uint8Array(r.value);
+					var n = new Uint8Array(acc.length + chunk.length); n.set(acc); n.set(chunk, acc.length); acc = n;
+					while (acc.length >= 9) {
+						var dv = new DataView(acc.buffer, acc.byteOffset, acc.length);
+						var type = acc[0], stream = dv.getUint32(1), len = dv.getUint32(5);
+						if (acc.length < 9 + len) break;
+						var data = acc.slice(9, 9 + len); acc = acc.slice(9 + len);
+						if (type === 5) { try { h.code = JSON.parse(new TextDecoder().decode(data)).code; h.events.push("code\t" + h.code); } catch (e) { } }
+						else if (type === 2) h.events.push("open\t" + stream);
+						else if (type === 3) h.events.push("data\t" + stream + "\t" + b64(data));
+						else if (type === 4) h.events.push("close\t" + stream);
+					}
+				}
+				if (!h.closed) h.events.push("error\tThe Realms hub closed the connection.");
+			} catch (e) {
+				h.events.push("error\t" + String(e && e.message || e));
+			}
+		})();
+		return "ok";
+	};
+	window.__eaglercraftOnlineRealmPoll = function () {
+		if (!host) return "";
+		var out = host.events.splice(0, 64);
+		return out.join("\n");
+	};
+	function send(f) { if (host && host.writer && !host.closed) host.writer.write(f).catch(function () { }); }
+	window.__eaglercraftOnlineRealmSend = function (arg) { var i = arg.indexOf("\t"); send(frame(3, +arg.slice(0, i), unb64(arg.slice(i + 1)))); return ""; };
+	window.__eaglercraftOnlineRealmCloseStream = function (id) { send(frame(4, +id)); return ""; };
+	window.__eaglercraftOnlineRealmInfo = function (players) { send(frame(6, 0, new TextEncoder().encode(JSON.stringify({ players: +players || 0 })))); return ""; };
+	window.__eaglercraftOnlineRealmStop = function () { if (host) { host.closed = true; try { host.writer && host.writer.close(); } catch (e) { } } host = null; return ""; };
+	window.__eaglercraftOnlineRealmAddr = function (code) {
+		code = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+		return code ? "java://" + code.toLowerCase() + "." + regionIp() + ".sslip.io:" + JOIN_PORT : "";
+	};
+	var list = { at: 0, text: "", loading: false };
+	window.__eaglercraftOnlineRealmList = function () {
+		if (!list.loading && Date.now() - list.at > 15000) {
+			list.loading = true;
+			fetch(API + "/api/realms", { credentials: "omit", cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+				list.text = (d && d.realms || []).map(function (r) { return [r.code, r.version, r.mode, r.players, r.max].join("\t"); }).join("\n");
+				list.at = Date.now(); list.loading = false;
+			}, function () { list.at = Date.now(); list.loading = false; });
+		}
+		return list.text;
+	};
+})();

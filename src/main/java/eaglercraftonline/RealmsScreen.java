@@ -1,0 +1,224 @@
+package eaglercraftonline;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.mojang.blaze3d.platform.GlStateManager;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.AbstractGui;
+import net.minecraft.client.gui.screen.ConnectingScreen;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.gui.widget.button.Button;
+import net.minecraft.client.gui.widget.list.ExtendedList;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.resources.I18n;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.text.StringTextComponent;
+
+/** Main menu > Realms: join with a code, or pick a public realm. Realms only show a code, never a world name. */
+public class RealmsScreen extends Screen {
+	private static final ResourceLocation ICON = new ResourceLocation("textures/misc/unknown_server.png");
+	private final Screen parent;
+	private RealmList list;
+	private Button joinButton;
+	private String lastText = null;
+	private int refresh = 0;
+
+	public RealmsScreen(Screen parent) {
+		super(new StringTextComponent("Realms"));
+		this.parent = parent;
+	}
+
+	static String modeName(String m) {
+		if (m == null || m.isEmpty()) return "Survival";
+		return Character.toUpperCase(m.charAt(0)) + m.substring(1);
+	}
+
+	protected void init() {
+		this.list = new RealmList(this.mc, this.width, this.height, 48, this.height - 64, 36);
+		this.children.add(this.list);
+		int cx = this.width / 2;
+		this.joinButton = this.addButton(new Button(cx - 154, this.height - 52, 150, 20, "Join Realm", (b) -> this.joinSelected()));
+		this.addButton(new Button(cx + 4, this.height - 52, 150, 20, "Join with Code", (b) -> this.mc.displayGuiScreen(new CodeScreen(this))));
+		this.addButton(new Button(cx - 154, this.height - 28, 150, 20, I18n.format("selectServer.refresh"), (b) -> { this.lastText = null; this.refresh = 0; EaglercraftOnlineNet.call("__eaglercraftOnlineRealmList", ""); }));
+		this.addButton(new Button(cx + 4, this.height - 28, 150, 20, I18n.format("gui.back"), (b) -> this.mc.displayGuiScreen(this.parent)));
+		this.lastText = null;
+		this.reload();
+	}
+
+	private void reload() {
+		String t = EaglercraftOnlineNet.call("__eaglercraftOnlineRealmList", "");
+		if (t == null) t = "";
+		if (t.equals(this.lastText)) return;
+		this.lastText = t;
+		String sel = this.list.getSelected() != null ? this.list.getSelected().code : null;
+		this.list.clear();
+		for (String line : t.split("\n")) {
+			String[] p = line.split("\t", -1);
+			if (p.length >= 5 && !p[0].isEmpty()) {
+				Entry e = new Entry(p[0], p[1], p[2], p[3], p[4]);
+				this.list.add(e);
+				if (p[0].equals(sel)) this.list.setSelected(e);
+			}
+		}
+	}
+
+	void joinSelected() {
+		Entry e = this.list.getSelected();
+		if (e != null) join(this.mc, this, e.code);
+	}
+
+	static void join(Minecraft mc, Screen back, String code) {
+		String addr = RealmHost.joinAddress(code);
+		if (addr.isEmpty()) return;
+		mc.displayGuiScreen(new ConnectingScreen(back, mc, new ServerData("Realm " + code.toUpperCase(), addr, false)));
+	}
+
+	public void tick() {
+		if (++this.refresh % 20 == 0) this.reload();
+		this.joinButton.active = this.list.getSelected() != null;
+	}
+
+	public void onClose() {
+		this.mc.displayGuiScreen(this.parent);
+	}
+
+	public void render(int mx, int my, float pt) {
+		this.renderBackground();
+		this.list.render(mx, my, pt);
+		this.drawCenteredString(this.font, this.title.getFormattedText(), this.width / 2, 14, 0xFFFFFF);
+		this.drawCenteredString(this.font, "\u00a77Public realms from every version. Open your own from a world's pause menu.", this.width / 2, 28, 0xFFFFFF);
+		if (this.list.children().isEmpty()) {
+			this.drawCenteredString(this.font, "No public realms right now", this.width / 2, this.height / 2 - 16, 0xFFFFFF);
+			this.drawCenteredString(this.font, "\u00a77Got a code? Use Join with Code.", this.width / 2, this.height / 2, 0xFFFFFF);
+		}
+		super.render(mx, my, pt);
+	}
+
+	class RealmList extends ExtendedList<Entry> {
+		RealmList(Minecraft mc, int w, int h, int top, int bottom, int slot) {
+			super(mc, w, h, top, bottom, slot);
+		}
+
+		void clear() {
+			this.clearEntries();
+		}
+
+		void add(Entry e) {
+			this.addEntry(e);
+		}
+
+		public int getRowWidth() {
+			return 305;
+		}
+
+		protected int getScrollbarPosition() {
+			return this.width / 2 + 164;
+		}
+
+		protected boolean isFocused() {
+			return RealmsScreen.this.getFocused() == this;
+		}
+	}
+
+	class Entry extends ExtendedList.AbstractListEntry<Entry> {
+		final String code, version, mode, players, max;
+		private long lastClick;
+
+		Entry(String code, String version, String mode, String players, String max) {
+			this.code = code;
+			this.version = version;
+			this.mode = mode;
+			this.players = players;
+			this.max = max;
+		}
+
+		public void render(int idx, int top, int left, int width, int height, int mx, int my, boolean hover, float pt) {
+			Minecraft mc = RealmsScreen.this.mc;
+			mc.getTextureManager().bindTexture(ICON);
+			GlStateManager.enableBlend();
+			AbstractGui.blit(left, top, 0.0F, 0.0F, 32, 32, 32, 32);
+			GlStateManager.disableBlend();
+			mc.fontRenderer.drawString("Realm " + this.code, (float) (left + 35), (float) (top + 1), 0xFFFFFF);
+			mc.fontRenderer.drawString("\u00a77" + this.version + "  \u00b7  " + modeName(this.mode), (float) (left + 35), (float) (top + 12), 0xFFFFFF);
+			mc.fontRenderer.drawString("\u00a78Join with code " + this.code, (float) (left + 35), (float) (top + 23), 0xFFFFFF);
+			String pl = "\u00a77" + this.players + "\u00a78/\u00a77" + this.max;
+			mc.fontRenderer.drawString(pl, (float) (left + width - 15 - mc.fontRenderer.getStringWidth(pl)), (float) (top + 1), 0xFFFFFF);
+			AbstractGui.fill(left + width - 12, top + 3, left + width - 10, top + 8, 0xFF55FF55);
+			AbstractGui.fill(left + width - 9, top + 1, left + width - 7, top + 8, 0xFF55FF55);
+			AbstractGui.fill(left + width - 6, top - 1, left + width - 4, top + 8, 0xFF55FF55);
+		}
+
+		public boolean mouseClicked(double mx, double my, int button) {
+			RealmsScreen.this.list.setSelected(this);
+			if (System.currentTimeMillis() - this.lastClick < 250L) RealmsScreen.this.joinSelected();
+			this.lastClick = System.currentTimeMillis();
+			return true;
+		}
+	}
+
+	/** Join with Code */
+	public static class CodeScreen extends Screen {
+		private final Screen parent;
+		private TextFieldWidget field;
+		private Button join;
+
+		public CodeScreen(Screen parent) {
+			super(new StringTextComponent("Join with Code"));
+			this.parent = parent;
+		}
+
+		protected void init() {
+			this.mc.keyboardListener.enableRepeatEvents(true);
+			int cx = this.width / 2, cy = this.height / 2;
+			this.field = new TextFieldWidget(this.font, cx - 100, cy - 10, 200, 20, "Realm code");
+			this.field.setMaxStringLength(8);
+			this.field.setFocused2(true);
+			this.children.add(this.field);
+			this.setFocused(this.field);
+			this.join = this.addButton(new Button(cx - 100, cy + 22, 98, 20, "Join", (b) -> this.go()));
+			this.addButton(new Button(cx + 2, cy + 22, 98, 20, I18n.format("gui.cancel"), (b) -> this.mc.displayGuiScreen(this.parent)));
+		}
+
+		private String code() {
+			return this.field.getText().toUpperCase().replaceAll("[^A-Z0-9]", "");
+		}
+
+		private void go() {
+			if (this.code().length() >= 4) join(this.mc, this.parent, this.code());
+		}
+
+		public boolean keyPressed(int key, int scan, int mods) {
+			if (key == 257 || key == 335) {
+				this.go();
+				return true;
+			}
+			return super.keyPressed(key, scan, mods);
+		}
+
+		public void tick() {
+			this.field.tick();
+			String up = this.code();
+			if (!up.equals(this.field.getText())) this.field.setText(up);
+			this.join.active = up.length() >= 4;
+		}
+
+		public void removed() {
+			this.mc.keyboardListener.enableRepeatEvents(false);
+		}
+
+		public void onClose() {
+			this.mc.displayGuiScreen(this.parent);
+		}
+
+		public void render(int mx, int my, float pt) {
+			this.renderBackground();
+			this.drawCenteredString(this.font, this.title.getFormattedText(), this.width / 2, this.height / 2 - 50, 0xFFFFFF);
+			this.drawCenteredString(this.font, "\u00a77Type the code the host shared with you", this.width / 2, this.height / 2 - 34, 0xFFFFFF);
+			this.field.render(mx, my, pt);
+			super.render(mx, my, pt);
+		}
+	}
+}

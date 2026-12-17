@@ -130,21 +130,21 @@ public class IngameMenuScreen extends Screen {
                     this.mc.displayGuiScreen(new OptionsScreen(this, this.mc.gameSettings));
                 }));
 
-        Button button = this.addButton(new ButtonWithStupidIcons(this.width / 2 + 4, this.height / 4 + 96 + -16, 98, 20, I18n.format("Invite"),
+        Button button = this.addButton(new ButtonWithStupidIcons(this.width / 2 + 4, this.height / 4 + 96 + -16, 98, 20, "Realms",
                 PauseMenuCustomizeState.icon_discord_L, PauseMenuCustomizeState.icon_discord_L_aspect,
                 PauseMenuCustomizeState.icon_discord_R, PauseMenuCustomizeState.icon_discord_R_aspect,
                 (p_213068_1_) -> {
                     if (PauseMenuCustomizeState.discordButtonMode == PauseMenuCustomizeState.DISCORD_MODE_INVITE_URL && PauseMenuCustomizeState.discordInviteURL != null) {
                         EagRuntime.openLink(PauseMenuCustomizeState.discordInviteURL);
                     } else{
-                        mc.displayGuiScreen(new ShareToLanScreen(this));
+                        mc.displayGuiScreen(new eaglercraftonline.RealmHostScreen(this)); // Eaglercraft Online Realms (was Open to LAN)
                     }
                 }));
 
         if (PauseMenuCustomizeState.discordButtonMode != PauseMenuCustomizeState.DISCORD_MODE_NONE) {
             button.setMessage(PauseMenuCustomizeState.discordButtonText);
         } else {
-            button.active = this.mc.isSingleplayer() && !(this.mc.getIntegratedServer() != null && this.mc.getIntegratedServer().getPublic());
+            button.active = net.lax1dude.eaglercraft.sp.SingleplayerServerController.isWorldRunning();
         }
 
         Button button1 = this.addButton(new ButtonWithStupidIcons(this.width / 2 - 102, this.height / 4 + 120 + -16, 204, 20, I18n.format("menu.returnToMenu"),

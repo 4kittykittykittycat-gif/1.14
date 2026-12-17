@@ -289,7 +289,7 @@ public class SingleplayerServerController {
                         logger.warn("Recieved {} byte packet on closed local player connection",
                                 packetData.contents.length);
                     }
-                } else {
+                } else if (!eaglercraftonline.RealmHost.fromServer(packetData.channel, packetData.contents)) {
                     PlatformWebRTC.serverLANWritePacket(packetData.channel, packetData.contents);
                 }
             }
@@ -427,7 +427,7 @@ public class SingleplayerServerController {
                         LANServerController.closeLAN();
                         localPlayerNetworkManager.isPlayerChannelOpen = false;
                         logger.error("Local player channel was closed");
-                    }else {
+                    }else if (!eaglercraftonline.RealmHost.channelClosed(pkt.channel)) {
                         PlatformWebRTC.serverLANDisconnectPeer(pkt.channel);
                     }
                 }

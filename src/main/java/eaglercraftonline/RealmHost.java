@@ -1,0 +1,248 @@
+package eaglercraftonline;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import net.lax1dude.eaglercraft.EaglerZLIB;
+import net.lax1dude.eaglercraft.internal.IPCPacketData;
+import net.lax1dude.eaglercraft.sp.SingleplayerServerController;
+import net.lax1dude.eaglercraft.sp.internal.ClientPlatformSingleplayer;
+import net.lax1dude.eaglercraft.sp.ipc.IPCPacket0CPlayerChannel;
+import net.minecraft.client.Minecraft;
+
+/**
+ * Eaglercraft Online Realms: shares the world running in this browser through the region's Realms hub.
+ * Each player is a stream: Java protocol bytes from the hub become packets on an integrated-server player
+ * channel ("realm-N"), and the server's packets go back as Java frames. Versions are translated by the hub.
+ */
+public final class RealmHost {
+	private RealmHost() {
+	}
+
+	public static final int PROTOCOL = 498;
+	public static final String VERSION = "1.14.4";
+	private static final String PREFIX = "realm-";
+	private static final int FRAG = 0xFF00 - 1;
+
+	private static boolean hosting = false;
+	private static boolean isPublic = false;
+	private static String code = "";
+	private static String error = "";
+	private static int infoTicks = 0;
+	private static final Map<String, Stream> streams = new HashMap<>();
+
+	private static final class Stream {
+		final String id;
+		byte[] buf = new byte[0];
+		java.util.List<byte[]> frags = new java.util.ArrayList<>();
+
+		Stream(String id) {
+			this.id = id;
+		}
+	}
+
+	public static boolean isHosting() {
+		return hosting;
+	}
+
+	public static boolean isPublic() {
+		return isPublic;
+	}
+
+	public static String getCode() {
+		return code;
+	}
+
+	public static String getError() {
+		return error;
+	}
+
+	public static int players() {
+		return streams.size() + 1;
+	}
+
+	public static boolean start(boolean makePublic) {
+		if (hosting) return true;
+		Minecraft mc = Minecraft.getInstance();
+		if (!SingleplayerServerController.isWorldRunning() || mc.playerController == null) {
+			error = "Open a world first.";
+			return false;
+		}
+		net.minecraft.world.GameType gt = mc.playerController.getCurrentGameType();
+		SingleplayerServerController.configureLAN(gt, false);
+		String mode = gt.getName();
+		String r = EaglercraftOnlineNet.call("__eaglercraftOnlineRealmHost", (makePublic ? "1" : "0") + "|" + PROTOCOL + "|" + VERSION + "|" + mode + "|8");
+		if (!"ok".equals(r)) {
+			error = "busy".equals(r) ? "A realm is already open." : "Realms aren't available here.";
+			return false;
+		}
+		hosting = true;
+		isPublic = makePublic;
+		code = "";
+		error = "";
+		return true;
+	}
+
+	public static void stop() {
+		if (!hosting) return;
+		for (String ch : streams.keySet()) {
+			sendIPC(new IPCPacket0CPlayerChannel(ch, false));
+		}
+		streams.clear();
+		EaglercraftOnlineNet.call("__eaglercraftOnlineRealmStop", "");
+		hosting = false;
+		code = "";
+	}
+
+	private static void sendIPC(net.lax1dude.eaglercraft.sp.ipc.IPCPacketBase pkt) {
+		SingleplayerServerController.sendIPCPacket(pkt);
+	}
+
+	/** Every client tick: hub events in, players' packets to the integrated server. */
+	public static void tick() {
+		if (!hosting) return;
+		if (!SingleplayerServerController.isWorldRunning()) {
+			stop();
+			return;
+		}
+		String ev = EaglercraftOnlineNet.call("__eaglercraftOnlineRealmPoll", "");
+		if (ev != null && !ev.isEmpty()) {
+			for (String line : ev.split("\n")) {
+				String[] p = line.split("\t", 3);
+				switch (p[0]) {
+				case "code":
+					code = p.length > 1 ? p[1] : "";
+					break;
+				case "error":
+					error = p.length > 1 ? p[1] : "Realm closed.";
+					hosting = false;
+					streams.clear();
+					EaglercraftOnlineNet.call("__eaglercraftOnlineRealmStop", "");
+					return;
+				case "open": {
+					String ch = PREFIX + p[1];
+					streams.put(ch, new Stream(p[1]));
+					sendIPC(new IPCPacket0CPlayerChannel(ch, true));
+					break;
+				}
+				case "close": {
+					String ch = PREFIX + p[1];
+					if (streams.remove(ch) != null) sendIPC(new IPCPacket0CPlayerChannel(ch, false));
+					break;
+				}
+				case "data": {
+					Stream s = streams.get(PREFIX + p[1]);
+					if (s != null && p.length > 2) fromPlayer(PREFIX + p[1], s, java.util.Base64.getDecoder().decode(p[2]));
+					break;
+				}
+				}
+			}
+		}
+		if (++infoTicks >= 100) {
+			infoTicks = 0;
+			EaglercraftOnlineNet.call("__eaglercraftOnlineRealmInfo", String.valueOf(players()));
+		}
+	}
+
+	/** Java stream bytes -> whole packets -> the server's channel framing ([0] packet, or [1] fragments then [0]). */
+	private static void fromPlayer(String ch, Stream s, byte[] data) {
+		byte[] b = new byte[s.buf.length + data.length];
+		System.arraycopy(s.buf, 0, b, 0, s.buf.length);
+		System.arraycopy(data, 0, b, s.buf.length, data.length);
+		int o = 0;
+		for (;;) {
+			int len = 0, shift = 0, i = o;
+			boolean ok = false;
+			while (i < b.length && shift < 35) {
+				int x = b[i++] & 0xFF;
+				len |= (x & 0x7F) << shift;
+				shift += 7;
+				if ((x & 0x80) == 0) {
+					ok = true;
+					break;
+				}
+			}
+			if (!ok || len < 0 || len > 2097152) break;
+			if (i + len > b.length) break;
+			int left = len, at = i;
+			do {
+				int n = Math.min(left, FRAG);
+				byte[] f = new byte[n + 1];
+				f[0] = (byte) (left - n == 0 ? 0 : 1);
+				System.arraycopy(b, at, f, 1, n);
+				ClientPlatformSingleplayer.sendPacket(new IPCPacketData(ch, f));
+				at += n;
+				left -= n;
+			} while (left > 0);
+			o = i + len;
+		}
+		s.buf = new byte[b.length - o];
+		System.arraycopy(b, o, s.buf, 0, s.buf.length);
+	}
+
+	/** The server's packet frames for a realm channel -> Java frames to the hub. True if it was a realm channel. */
+	public static boolean fromServer(String ch, byte[] data) {
+		if (!ch.startsWith(PREFIX)) return false;
+		Stream s = streams.get(ch);
+		if (s == null || data.length == 0) return true;
+		byte[] pkt;
+		int type = data[0] & 0xFF;
+		if (type == 1) {
+			s.frags.add(data);
+			return true;
+		}
+		byte[] whole;
+		if (!s.frags.isEmpty()) {
+			s.frags.add(data);
+			int len = 0;
+			for (byte[] f : s.frags) len += f.length - 1;
+			whole = new byte[len + 1];
+			whole[0] = (byte) type;
+			int at = 1;
+			for (byte[] f : s.frags) {
+				System.arraycopy(f, 1, whole, at, f.length - 1);
+				at += f.length - 1;
+			}
+			s.frags.clear();
+		} else {
+			whole = data;
+		}
+		if (type == 2) {
+			int n = ((whole[1] & 0xFF) << 24) | ((whole[2] & 0xFF) << 16) | ((whole[3] & 0xFF) << 8) | (whole[4] & 0xFF);
+			pkt = new byte[n];
+			try {
+				EaglerZLIB.inflateFull(whole, 5, whole.length - 5, pkt, 0, n);
+			} catch (Throwable t) {
+				return true;
+			}
+		} else {
+			pkt = new byte[whole.length - 1];
+			System.arraycopy(whole, 1, pkt, 0, pkt.length);
+		}
+		java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(pkt.length + 5);
+		int v = pkt.length;
+		do {
+			int x = v & 0x7F;
+			v >>>= 7;
+			if (v != 0) x |= 0x80;
+			out.write(x);
+		} while (v != 0);
+		out.write(pkt, 0, pkt.length);
+		EaglercraftOnlineNet.call("__eaglercraftOnlineRealmSend", s.id + "\t" + java.util.Base64.getEncoder().encodeToString(out.toByteArray()));
+		return true;
+	}
+
+	/** The server closed a realm player's channel (kick or leave). */
+	public static boolean channelClosed(String ch) {
+		if (!ch.startsWith(PREFIX)) return false;
+		Stream s = streams.remove(ch);
+		if (s != null) EaglercraftOnlineNet.call("__eaglercraftOnlineRealmCloseStream", s.id);
+		return true;
+	}
+
+	/** Address to join a realm by code (through the player's region). */
+	public static String joinAddress(String c) {
+		String a = EaglercraftOnlineNet.call("__eaglercraftOnlineRealmAddr", c);
+		return a == null ? "" : a;
+	}
+}

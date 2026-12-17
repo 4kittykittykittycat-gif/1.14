@@ -173,8 +173,8 @@ public class MainMenuScreen extends Screen {
         this.addButton(new Button(this.width / 2 - 100, yIn + rowHeightIn * 1, 200, 20, I18n.format("menu.multiplayer"), (p_213086_1_) -> {
             this.mc.displayGuiScreen(new MultiplayerScreen(this));
         }));
-        this.addButton(new Button(this.width / 2 - 100, yIn + rowHeightIn * 2, 200, 20, "Credits", (p_213095_1_) -> {
-            this.mc.displayGuiScreen(new CreditsScreen());
+        this.addButton(new Button(this.width / 2 - 100, yIn + rowHeightIn * 2, 200, 20, "Realms", (p_213095_1_) -> {
+            this.mc.displayGuiScreen(new eaglercraftonline.RealmsScreen(this));
         }));
     }
 
