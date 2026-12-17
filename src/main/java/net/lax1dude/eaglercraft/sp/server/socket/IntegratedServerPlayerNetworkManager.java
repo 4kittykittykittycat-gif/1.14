@@ -71,6 +71,7 @@ public class IntegratedServerPlayerNetworkManager extends NetworkManager {
     }
 
     public void addRecievedPacket(byte[] next) {
+        if (playerChannel.startsWith("realm-") && debugPacketCounter < 4) logger.info("[Realms] got {} bytes on {} (handler {})", next.length, playerChannel, getNetHandler());
         recievedPacketBuffer.add(next);
     }
 

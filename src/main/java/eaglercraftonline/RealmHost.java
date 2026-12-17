@@ -34,6 +34,7 @@ public final class RealmHost {
 	private static final class Stream {
 		final String id;
 		byte[] buf = new byte[0];
+		int debugOut = 0;
 		int loginStage = 0; // 0: Java handshake (dropped), 1: Login Start, 2: forwarded as is
 		java.util.List<byte[]> frags = new java.util.ArrayList<>();
 
@@ -165,6 +166,7 @@ public final class RealmHost {
 			}
 			if (!ok || len < 0 || len > 2097152) break;
 			if (i + len > b.length) break;
+			if (s.loginStage < 3) System.out.println("[Realms] player packet stage " + s.loginStage + " len " + len + " on " + ch);
 			if (s.loginStage == 0) {
 				// The integrated server starts player channels in the login state: drop the Java handshake
 				s.loginStage = 1;
@@ -210,6 +212,7 @@ public final class RealmHost {
 		if (!ch.startsWith(PREFIX)) return false;
 		Stream s = streams.get(ch);
 		if (s == null || data.length == 0) return true;
+		if (s.debugOut++ < 4) System.out.println("[Realms] server frame type " + (data[0] & 0xFF) + " len " + data.length + " on " + ch);
 		byte[] pkt;
 		int type = data[0] & 0xFF;
 		if (type == 1) {
