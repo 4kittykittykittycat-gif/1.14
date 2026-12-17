@@ -166,8 +166,15 @@ public final class RealmHost {
 			if (!ok || len < 0 || len > 2097152) break;
 			if (i + len > b.length) break;
 			if (!s.handshakeSkipped) {
-				// The integrated server starts player channels in the login state, so the Java handshake is dropped
+				// First packet is Login Start (the hub already took the handshake). The integrated server's Login
+				// Start also carries an Eaglercraft skin, so a default preset skin is added for Java players.
 				s.handshakeSkipped = true;
+				byte[] ls = new byte[len + 6];
+				System.arraycopy(b, i, ls, 0, len);
+				ls[len] = 5;
+				ls[len + 1] = 1;
+				ls[len + 5] = (byte) (Math.abs(java.util.Arrays.hashCode(ls)) % 2);
+				ClientPlatformSingleplayer.sendPacket(new IPCPacketData(ch, prepend0(ls)));
 				o = i + len;
 				continue;
 			}
@@ -185,6 +192,12 @@ public final class RealmHost {
 		}
 		s.buf = new byte[b.length - o];
 		System.arraycopy(b, o, s.buf, 0, s.buf.length);
+	}
+
+	private static byte[] prepend0(byte[] p) {
+		byte[] f = new byte[p.length + 1];
+		System.arraycopy(p, 0, f, 1, p.length);
+		return f;
 	}
 
 	/** The server's packet frames for a realm channel -> Java frames to the hub. True if it was a realm channel. */
