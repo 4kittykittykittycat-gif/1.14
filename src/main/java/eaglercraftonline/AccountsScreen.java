@@ -29,12 +29,24 @@ public class AccountsScreen extends Screen {
 	static String kindName(String k) {
 		if ("java".equals(k)) return "Java";
 		if ("offline".equals(k)) return "Offline";
+		if ("profile".equals(k)) return "Eaglercraft Online profile";
 		return "Eaglercraft Online profile";
 	}
+
+	private boolean launcherMode;
 
 	protected void init() {
 		this.accounts = EaglercraftOnlineAccounts.list();
 		int cx = this.width / 2;
+		this.launcherMode = EaglercraftOnlineAccounts.inLauncher();
+		if (this.launcherMode) {
+			// inside the launcher, the account is picked on its Accounts page and comes to the game from there
+			this.addButton(new Button(cx - 100, this.height / 2 + 4, 200, 20, "Open Accounts in the launcher", (b) -> {
+				EaglercraftOnlineAccounts.openLauncherAccounts();
+			}));
+			this.addButton(new Button(cx - 100, this.height - 26, 200, 20, I18n.format("gui.done"), (b) -> this.mc.displayGuiScreen(this.parent)));
+			return;
+		}
 		int y = 46;
 		// top to bottom: default, Java, Bedrock, Offline
 		this.addButton(new Button(cx - 100, y, 200, 20, "Use my Eaglercraft Online profile", (b) -> {
@@ -79,6 +91,14 @@ public class AccountsScreen extends Screen {
 	public void render(int mx, int my, float pt) {
 		this.renderBackground();
 		this.drawCenteredString(this.font, this.title.getFormattedText(), this.width / 2, 12, 0xFFFFFF);
+		if (this.launcherMode) {
+			String[] a = EaglercraftOnlineAccounts.active();
+			String who = "default".equals(a[0]) || a[1] == null || a[1].isEmpty() ? "Playing with your Eaglercraft Online profile" : "Playing as " + a[1] + " (" + kindName(a[0]) + ")";
+			this.drawCenteredString(this.font, who, this.width / 2, this.height / 2 - 34, 0xB070C0);
+			this.drawCenteredString(this.font, "\u00a77Your account is chosen on the launcher's Accounts page.", this.width / 2, this.height / 2 - 18, 0xFFFFFF);
+			super.render(mx, my, pt);
+			return;
+		}
 		String[] a = EaglercraftOnlineAccounts.active();
 		String who = "default".equals(a[0]) ? "Playing with your Eaglercraft Online profile" : "Playing as " + a[1] + " (" + kindName(a[0]) + ")";
 		this.drawCenteredString(this.font, who, this.width / 2, 28, 0xB070C0);

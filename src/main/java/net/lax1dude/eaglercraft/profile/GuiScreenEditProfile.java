@@ -107,6 +107,18 @@ public class GuiScreenEditProfile extends Screen {
             selectedSlot = 0;
         }));
         updateOptions();
+        // Eaglercraft Online: an account with its own skin (Java, or the launcher's profile) keeps that skin and name
+        if (eaglercraftonline.EaglercraftOnlineAccounts.skinLocked()) {
+            for (net.minecraft.client.gui.widget.Widget wdg : this.buttons) {
+                String m = wdg.getMessage();
+                if (m.equals(I18n.format("editProfile.addSkin")) || m.equals(I18n.format("editProfile.clearSkin"))) wdg.active = false;
+            }
+        }
+        String[] eoAcct = eaglercraftonline.EaglercraftOnlineAccounts.active();
+        if (!"default".equals(eoAcct[0]) && eoAcct[1] != null && !eoAcct[1].isEmpty()) {
+            usernameField.setText(EaglerProfile.username);
+            usernameField.setEnabled(false);
+        }
     }
 
     @Override
@@ -139,6 +151,9 @@ public class GuiScreenEditProfile extends Screen {
         drawCenteredString(font, screenTitle, width / 2, 15, 16777215);
         drawString(font, I18n.format("editProfile.username"), width / 2 - 20, height / 6 + 8, 10526880);
         drawString(font, I18n.format("editProfile.playerSkin"), width / 2 - 20, height / 6 + 66, 10526880);
+        if (eaglercraftonline.EaglercraftOnlineAccounts.skinLocked()) {
+            drawString(font, "\u00a77Skin from your account", width / 2 - 20, height / 6 + 134, 0xFFFFFF);
+        }
 
         mousex = mx;
         mousey = my;
@@ -455,6 +470,9 @@ public class GuiScreenEditProfile extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (button == 0 && eaglercraftonline.EaglercraftOnlineAccounts.skinLocked() && mx >= width / 2 - 21 && mx <= width / 2 + 120 && my >= height / 6 + 70 && my <= height / 6 + 106) {
+            return true; // the skin list is locked to the account's skin
+        }
         if (usernameField != null) {
             usernameField.mouseClicked(mx, my, button);
         }

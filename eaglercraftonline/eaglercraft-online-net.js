@@ -219,6 +219,7 @@
 				l.push({ id: id, kind: kind, name: info.name, uuid: info.id || "", refresh: tok.refresh_token || "", added: Date.now(), renewed: Date.now() });
 				save(l); put(ACTIVE, id);
 				applyJava(info);
+				rev++;
 				if (my === gen) state = { s: "done", code: "", url: "", msg: "", name: info.name };
 				try { window.dispatchEvent(new CustomEvent("eaglercraftonline-account", { detail: { id: id } })); } catch (e) { }
 			} catch (e) {
@@ -233,17 +234,67 @@
 		var a = active();
 		return list().map(function (x) { return [x.id, x.kind, x.name, a && a.id === x.id ? "1" : "0"].join("\t"); }).join("\n");
 	};
-	window.__eaglercraftOnlineAcctActive = function () { var a = active(); return a ? a.kind + "\t" + a.name : "default\t"; };
+	/* Launcher link: when the game runs inside the Eaglercraft Online launcher (same site, in its game window), the
+	   launcher decides the account. It answers "eo:account:get" with the account and, for Java, a short-lived
+	   Minecraft session (never the Microsoft refresh token) plus the skin. Messages are only accepted from the
+	   parent window on this same origin. */
+	var launcher = null, rev = 1, skinB64 = "", skinSlim = false, skinFor = "";
+	var inLauncher = false;
+	try { inLauncher = window.parent !== window && window.parent.location.origin === location.origin; } catch (e) { inLauncher = false; }
+	function askLauncher() { try { window.parent.postMessage({ type: "eo:account:get" }, location.origin); } catch (e) { } }
+	if (inLauncher) {
+		window.addEventListener("message", function (e) {
+			if (e.source !== window.parent || e.origin !== location.origin || !e.data || e.data.type !== "eo:account") return;
+			var d = e.data, a = d.account || null;
+			launcher = a && a.kind ? { kind: String(a.kind), name: String(a.name || ""), uuid: String(a.uuid || "") } : { kind: "default", name: "", uuid: "" };
+			if (launcher.kind === "default" && launcher.name) launcher.kind = "profile"; // the launcher's own profile: its name and Wardrobe skin
+			if (launcher.kind === "java" && d.token) applyJava({ token: String(d.token), expires: +d.expires || Date.now() + 3600000, id: launcher.uuid, name: launcher.name });
+			else clearJava();
+			skinB64 = typeof d.skin === "string" ? d.skin.replace(/^data:image\/png;base64,/, "") : "";
+			skinSlim = d.model === "slim"; skinFor = launcher.name;
+			rev++;
+		});
+		askLauncher();
+		setInterval(function () { if (launcher && launcher.kind === "java" && session.expires && session.expires - Date.now() < 3600000) askLauncher(); }, 600000);
+	}
+	window.__eaglercraftOnlineInLauncher = function () { return inLauncher ? "1" : ""; };
+	window.__eaglercraftOnlineOpenAccounts = function () { try { window.parent.postMessage({ type: "eo:accounts:open" }, location.origin); return "ok"; } catch (e) { return ""; } };
+	window.__eaglercraftOnlineAcctRev = function () { return String(rev); };
+	window.__eaglercraftOnlineAcctActive = function () {
+		if (inLauncher) return launcher ? launcher.kind + "\t" + launcher.name : "default\t";
+		var a = active(); return a ? a.kind + "\t" + a.name : "default\t";
+	};
+	/* The Java account's own skin ("slim|<base64 png>"); the game wears it and it can't be changed while that account is in use. */
+	window.__eaglercraftOnlineAcctSkin = function () {
+		var k = inLauncher ? launcher : active();
+		if (inLauncher) return k && skinB64 ? (skinSlim ? "slim|" : "classic|") + skinB64 : "";
+		if (!k || k.kind !== "java") return "";
+		if (skinFor === k.name) return skinB64 ? (skinSlim ? "slim|" : "classic|") + skinB64 : "";
+		if (!k.uuid || skinFor === "loading:" + k.name) return "";
+		skinFor = "loading:" + k.name;
+		(async function () {
+			try {
+				var f = await waitFetch();
+				var pr = await (await f("https://sessionserver.mojang.com/session/minecraft/profile/" + k.uuid.replace(/-/g, ""))).json();
+				var tex = JSON.parse(atob(pr.properties[0].value)).textures.SKIN;
+				var buf = new Uint8Array(await (await f(tex.url.replace(/^http:/, "https:"))).arrayBuffer());
+				var str = ""; for (var i = 0; i < buf.length; i++) str += String.fromCharCode(buf[i]);
+				skinB64 = btoa(str); skinSlim = !!(tex.metadata && tex.metadata.model === "slim"); skinFor = k.name; rev++;
+			} catch (e) { skinFor = ""; console.warn("[Eaglercraft Online] skin", e); }
+		})();
+		return "";
+	};
 	window.__eaglercraftOnlineAcctOffline = function (name) {
 		name = String(name || "").replace(/[^A-Za-z0-9_]/g, "").slice(0, 16);
 		if (name.length < 3) return "bad";
 		var id = "offline:" + name.toLowerCase();
 		var l = list().filter(function (a) { return a.id !== id; });
 		l.push({ id: id, kind: "offline", name: name, added: Date.now() });
-		save(l); put(ACTIVE, id); clearJava();
+		save(l); put(ACTIVE, id); clearJava(); rev++;
 		return "ok";
 	};
 	window.__eaglercraftOnlineAcctUse = function (id) {
+		rev++;
 		if (!id || id === "default") { put(ACTIVE, null); clearJava(); return "ok"; }
 		var l = list(), a = null;
 		for (var i = 0; i < l.length; i++) if (l[i].id === id) a = l[i];
@@ -259,8 +310,8 @@
 	window.__eaglercraftOnlineCopy = function (t) { try { navigator.clipboard.writeText(t); return "ok"; } catch (e) { return "no"; } };
 	window.__eaglercraftOnlineAcctSession = function () { return session.user ? session.user.name : ""; };
 	// sign back in on every start (no sign-out button, same as EaglerRock)
-	var a0 = active();
+	var a0 = inLauncher ? null : active();
 	if (a0 && a0.kind !== "offline" && a0.refresh) renew(a0).catch(function (e) { console.warn("[Eaglercraft Online] account", e); });
-	setInterval(function () { var a = active(); if (a && a.kind === "java" && a.refresh && session.expires && session.expires - Date.now() < 3600000) renew(a).catch(function () { }); }, 600000);
+	setInterval(function () { if (inLauncher) return; var a = active(); if (a && a.kind === "java" && a.refresh && session.expires && session.expires - Date.now() < 3600000) renew(a).catch(function () { }); }, 600000);
 })();
 

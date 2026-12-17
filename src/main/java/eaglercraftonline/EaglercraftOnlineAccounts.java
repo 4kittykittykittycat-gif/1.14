@@ -96,4 +96,94 @@ public final class EaglercraftOnlineAccounts {
 			mc.eaglercraftOnline$setSession(new Session(name, "1", "-", "legacy"));
 		}
 	}
+
+	public static boolean inLauncher() {
+		return "1".equals(EaglercraftOnlineNet.call("__eaglercraftOnlineInLauncher", ""));
+	}
+
+	public static void openLauncherAccounts() {
+		EaglercraftOnlineNet.call("__eaglercraftOnlineOpenAccounts", "");
+	}
+
+	/** true while the account in use brings its own skin (a Java account, or the launcher's profile), so it can't be changed */
+	public static boolean skinLocked() {
+		return lockedSkin;
+	}
+
+	private static String lastRev = "";
+	private static String lastSkin = "";
+	private static boolean lockedSkin = false;
+	private static int skinWait = 0;
+
+	/** Called every tick on the menus: picks up account and skin changes from the launcher or the account screens. */
+	public static void tick() {
+		String rev = EaglercraftOnlineNet.call("__eaglercraftOnlineAcctRev", "");
+		if (rev == null) return;
+		boolean changed = !rev.equals(lastRev);
+		if (!changed && (skinWait <= 0 || --skinWait % 20 != 0)) return;
+		lastRev = rev;
+		if (changed) {
+			applyName();
+			skinWait = 400; // the skin can arrive a few seconds later
+		}
+		String sk = EaglercraftOnlineNet.call("__eaglercraftOnlineAcctSkin", "");
+		if (sk == null) sk = "";
+		if (sk.isEmpty()) {
+			lockedSkin = false;
+			return;
+		}
+		lockedSkin = true;
+		skinWait = 0;
+		if (sk.equals(lastSkin)) return;
+		lastSkin = sk;
+		applySkin(sk);
+	}
+
+	private static final String SKIN_NAME = "Account skin";
+
+	private static void applySkin(String sk) {
+		try {
+			int bar = sk.indexOf('|');
+			boolean slim = sk.startsWith("slim|");
+			byte[] png = java.util.Base64.getDecoder().decode(sk.substring(bar + 1));
+			net.lax1dude.eaglercraft.opengl.ImageData img = net.lax1dude.eaglercraft.opengl.ImageData.loadImageFile(png, "image/png");
+			if (img == null) return;
+			if (img.width == 64 && img.height == 32) {
+				net.lax1dude.eaglercraft.opengl.ImageData n = new net.lax1dude.eaglercraft.opengl.ImageData(64, 64, true);
+				net.lax1dude.eaglercraft.profile.SkinConverter.convert64x32to64x64(img, n);
+				img = n;
+			}
+			if (img.width != 64 || img.height != 64) return;
+			byte[] raw = new byte[16384];
+			for (int i = 0, j, k; i < 4096; ++i) {
+				j = i << 2;
+				k = img.pixels[i];
+				raw[j] = (byte) (k >>> 24);
+				raw[j + 1] = (byte) (k >>> 16);
+				raw[j + 2] = (byte) (k >>> 8);
+				raw[j + 3] = (byte) (k & 0xFF);
+			}
+			for (int y = 20; y < 32; ++y) {
+				for (int x = 16; x < 40; ++x) {
+					raw[(y << 8) | (x << 2)] = (byte) 0xff;
+				}
+			}
+			java.util.List<net.lax1dude.eaglercraft.profile.GuiScreenEditProfile.CustomSkin> list = net.lax1dude.eaglercraft.profile.GuiScreenEditProfile.customSkins;
+			for (int i = list.size() - 1; i >= 0; --i) {
+				if (SKIN_NAME.equals(list.get(i).name)) list.remove(i);
+			}
+			int idx = net.lax1dude.eaglercraft.profile.GuiScreenEditProfile.addCustomSkin(SKIN_NAME, raw);
+			list.get(idx).model = slim ? net.lax1dude.eaglercraft.profile.SkinModel.ALEX : net.lax1dude.eaglercraft.profile.SkinModel.STEVE;
+			net.lax1dude.eaglercraft.profile.GuiScreenEditProfile.customSkinId = idx;
+			EaglerProfile.customSkinId = idx;
+			EaglerProfile.presetSkinId = -1;
+			net.lax1dude.eaglercraft.profile.ServerSkinCache.needReloadClientSkin = true;
+			try {
+				EaglerProfile.save();
+			} catch (Throwable t) {
+			}
+		} catch (Throwable t) {
+			// a bad or missing skin keeps the current one
+		}
+	}
 }
