@@ -1,5 +1,6 @@
-/* Eaglercraft Online: move settings saved under the old "chromium." names (accounts, region, top servers). */
-(function () { try { for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf("chromium.") === 0) { var n = "eaglercraftonline." + k.slice(9); if (localStorage.getItem(n) == null) localStorage.setItem(n, localStorage.getItem(k)); localStorage.removeItem(k); } } } catch (e) { } })();
+/* Eaglercraft Online: copy this game's settings saved under the old names (accounts, region, top servers). Old keys are
+   left alone, since the launcher on the same site has its own settings under similar names. */
+(function () { try { ["accounts", "account.active", "wisp.url", "topServers"].forEach(function (k) { var o = localStorage.getItem("chromium." + k); if (o != null && localStorage.getItem("eaglercraftonline." + k) == null) localStorage.setItem("eaglercraftonline." + k, o); }); } catch (e) { } })();
 /* Eaglercraft Online 1.14: Regions, Wisp and Top Servers. Uses the same localStorage keys as 26.2
    (eaglercraftonline.wisp.url, eaglercraftonline.topServers, eaglercraftonline.region.*), so both versions share them. */
 (function () {
