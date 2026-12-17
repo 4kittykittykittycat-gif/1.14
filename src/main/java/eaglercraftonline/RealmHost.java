@@ -34,6 +34,7 @@ public final class RealmHost {
 	private static final class Stream {
 		final String id;
 		byte[] buf = new byte[0];
+		boolean handshakeSkipped = false;
 		java.util.List<byte[]> frags = new java.util.ArrayList<>();
 
 		Stream(String id) {
@@ -164,6 +165,12 @@ public final class RealmHost {
 			}
 			if (!ok || len < 0 || len > 2097152) break;
 			if (i + len > b.length) break;
+			if (!s.handshakeSkipped) {
+				// The integrated server starts player channels in the login state, so the Java handshake is dropped
+				s.handshakeSkipped = true;
+				o = i + len;
+				continue;
+			}
 			int left = len, at = i;
 			do {
 				int n = Math.min(left, FRAG);
