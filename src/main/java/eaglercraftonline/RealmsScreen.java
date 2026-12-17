@@ -97,6 +97,37 @@ public class RealmsScreen extends Screen {
 		super.render(mx, my, pt);
 	}
 
+	/** A little world picture (sky, sun, grass, dirt) tinted per realm, with a padlock for Secure realms. */
+	static void drawIcon(int x, int y, String code, boolean secure) {
+		int h = code.hashCode();
+		int[] skies = { 0xFF6FA8FF, 0xFF7FB8F0, 0xFFF0A070, 0xFF8890E8, 0xFF60C0D8 };
+		int sky = skies[(h & 0x7FFFFFFF) % skies.length];
+		AbstractGui.fill(x, y, x + 32, y + 32, 0xFF000000);
+		AbstractGui.fill(x + 1, y + 1, x + 31, y + 19, sky);
+		AbstractGui.fill(x + 1, y + 1, x + 31, y + 6, (sky & 0x00FFFFFF) | 0xFF000000 ^ 0x00101010);
+		int sx = 5 + ((h >>> 3) & 15);
+		AbstractGui.fill(x + sx, y + 4, x + sx + 5, y + 9, 0xFFFFF070);
+		AbstractGui.fill(x + 1, y + 19, x + 31, y + 23, 0xFF5DA832);
+		AbstractGui.fill(x + 1, y + 23, x + 31, y + 31, 0xFF8B5A2B);
+		for (int i = 0; i < 6; i++) {
+			int px = 2 + (((h >>> (i * 4)) & 0xF) * 27 / 15), py = 24 + ((h >>> (i * 3 + 2)) & 5);
+			AbstractGui.fill(x + px, y + py, x + px + 2, y + py + 1, 0xFF6E4520);
+		}
+		for (int i = 0; i < 5; i++) {
+			int gx = 2 + i * 6 + ((h >>> i) & 2);
+			AbstractGui.fill(x + gx, y + 18, x + gx + 2, y + 19, 0xFF4C8E28);
+		}
+		if (secure) {
+			AbstractGui.fill(x + 21, y + 17, x + 30, y + 18, 0xFF404040);
+			AbstractGui.fill(x + 22, y + 13, x + 24, y + 18, 0xFF404040);
+			AbstractGui.fill(x + 27, y + 13, x + 29, y + 18, 0xFF404040);
+			AbstractGui.fill(x + 22, y + 12, x + 29, y + 14, 0xFF404040);
+			AbstractGui.fill(x + 20, y + 18, x + 31, y + 27, 0xFF303030);
+			AbstractGui.fill(x + 21, y + 19, x + 30, y + 26, 0xFFE8B830);
+			AbstractGui.fill(x + 25, y + 21, x + 26, y + 24, 0xFF6A4A10);
+		}
+	}
+
 	class RealmList extends ExtendedList<Entry> {
 		RealmList(Minecraft mc, int w, int h, int top, int bottom, int slot) {
 			super(mc, w, h, top, bottom, slot);
@@ -139,10 +170,7 @@ public class RealmsScreen extends Screen {
 
 		public void render(int idx, int top, int left, int width, int height, int mx, int my, boolean hover, float pt) {
 			Minecraft mc = RealmsScreen.this.mc;
-			mc.getTextureManager().bindTexture(ICON);
-			GlStateManager.enableBlend();
-			AbstractGui.blit(left, top, 0.0F, 0.0F, 32, 32, 32, 32);
-			GlStateManager.disableBlend();
+			drawIcon(left, top, this.code, this.secure);
 			mc.fontRenderer.drawString("Realm " + this.code.toLowerCase(), (float) (left + 35), (float) (top + 1), 0xFFFFFF);
 			mc.fontRenderer.drawString("\u00a77" + this.version + "  \u00b7  " + modeName(this.mode), (float) (left + 35), (float) (top + 12), 0xFFFFFF);
 			mc.fontRenderer.drawString((this.secure ? "\u00a7aSecure \u00a78\u00b7 " : "\u00a76Not secure \u00a78\u00b7 ") + "\u00a78" + this.code.toLowerCase() + ".eaglerhost.xyz", (float) (left + 35), (float) (top + 23), 0xFFFFFF);

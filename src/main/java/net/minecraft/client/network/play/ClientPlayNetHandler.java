@@ -659,6 +659,7 @@ public class ClientPlayNetHandler implements IClientPlayNetHandler {
 
     public void handleChat(SChatPacket packetIn) {
         PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.client);
+        if (eaglercraftonline.RealmHost.onChat(packetIn.getChatComponent())) return; // Realms host tools data, not shown
         this.client.ingameGUI.addChatMessage(packetIn.getType(), packetIn.getChatComponent());
     }
 

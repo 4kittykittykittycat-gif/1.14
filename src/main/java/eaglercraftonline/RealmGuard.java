@@ -57,6 +57,7 @@ public final class RealmGuard {
 	/** Saved with the world: lower-case name -> "salt:hash" (hex). */
 	public static final class Accounts extends WorldSavedData {
 		final Map<String, String> entries = new HashMap<>();
+		final Set<String> banned = new java.util.TreeSet<>();
 
 		public Accounts() {
 			super(DATA);
@@ -66,18 +67,33 @@ public final class RealmGuard {
 			entries.clear();
 			CompoundNBT a = nbt.getCompound("accounts");
 			for (String k : a.keySet()) entries.put(k, a.getString(k));
+			banned.clear();
+			CompoundNBT b = nbt.getCompound("banned");
+			for (String k : b.keySet()) banned.add(k);
 		}
 
 		public CompoundNBT write(CompoundNBT nbt) {
 			CompoundNBT a = new CompoundNBT();
 			for (Map.Entry<String, String> e : entries.entrySet()) a.putString(e.getKey(), e.getValue());
 			nbt.put("accounts", a);
+			CompoundNBT b = new CompoundNBT();
+			for (String k : banned) b.putBoolean(k, true);
+			nbt.put("banned", b);
 			return nbt;
 		}
 	}
 
+	/** The text the host's game reads (and hides) to fill its Banned list. */
+	public static final String BAN_LIST_MARKER = "\u00a7r\u00a70\u00a7r[eo-realm-bans]";
+	private static boolean open = false;
+
 	public static void setSecure(boolean on) {
-		secure = on;
+		setOpen(true, on);
+	}
+
+	public static void setOpen(boolean isOpen, boolean on) {
+		open = isOpen;
+		secure = isOpen && on;
 		if (!on) {
 			authed.clear();
 			waiting.clear();
@@ -87,6 +103,16 @@ public final class RealmGuard {
 	private static Accounts accounts(MinecraftServer server) {
 		ServerWorld w = server.getWorld(DimensionType.OVERWORLD);
 		return w.getSavedData().getOrCreate(Accounts::new, DATA);
+	}
+
+	/** Refusal message for a banned name joining from outside, or null. */
+	public static String banMessage(MinecraftServer server, String name) {
+		if (name == null) return null;
+		try {
+			if (accounts(server).banned.contains(name.toLowerCase())) return "You're banned from this realm.";
+		} catch (Throwable t) {
+		}
+		return null;
 	}
 
 	/** A player who joined from somewhere else (Realms or LAN), not the host playing in this browser. */
@@ -164,8 +190,12 @@ public final class RealmGuard {
 	 * a guest who hasn't logged in is refused. Returns true if the message was consumed.
 	 */
 	public static boolean onChat(ServerPlayNetHandler h, String raw) {
-		if (!secure) return false;
 		ServerPlayerEntity p = h.player;
+		if (!isGuest(p) && raw.trim().toLowerCase().startsWith("/realm ")) {
+			hostCommand(p, raw.trim().split("\\s+"));
+			return true;
+		}
+		if (!secure) return false;
 		if (!isGuest(p)) {
 			String c = raw.trim().toLowerCase();
 			if (c.startsWith("/login") || c.startsWith("/register") || c.startsWith("/l ") || c.startsWith("/reg ") || c.startsWith("/changepassword")) {
@@ -258,6 +288,61 @@ public final class RealmGuard {
 				return true;
 			}
 			return false;
+		}
+	}
+
+	/** Host tools: /realm kick|ban|unban|reset <name>, /realm bans */
+	private static void hostCommand(ServerPlayerEntity host, String[] a) {
+		Accounts acc = accounts(host.server);
+		String sub = a.length > 1 ? a[1].toLowerCase() : "";
+		if (sub.equals("bans")) {
+			host.sendMessage(new StringTextComponent(BAN_LIST_MARKER + String.join(",", acc.banned)));
+			return;
+		}
+		if (a.length < 3) {
+			say(host, "Realm tools: /realm kick <name>, /realm ban <name>, /realm unban <name>, /realm reset <name>", TextFormatting.GRAY);
+			return;
+		}
+		String name = a[2].replaceAll("[^A-Za-z0-9_]", "");
+		String key = name.toLowerCase();
+		ServerPlayerEntity target = null;
+		for (ServerPlayerEntity sp : host.server.getPlayerList().getPlayers()) {
+			if (isGuest(sp) && sp.getGameProfile().getName().equalsIgnoreCase(name)) target = sp;
+		}
+		switch (sub) {
+		case "kick":
+			if (target == null) {
+				say(host, name + " isn't in your realm.", TextFormatting.RED);
+			} else {
+				target.connection.disconnect(new StringTextComponent("You were kicked by the host."));
+				say(host, "Kicked " + name + ".", TextFormatting.YELLOW);
+			}
+			break;
+		case "ban":
+			acc.banned.add(key);
+			acc.markDirty();
+			if (target != null) target.connection.disconnect(new StringTextComponent("You're banned from this realm."));
+			say(host, "Banned " + name + ". They can't join this world's realm anymore.", TextFormatting.YELLOW);
+			break;
+		case "unban":
+			if (acc.banned.remove(key)) {
+				acc.markDirty();
+				say(host, "Unbanned " + name + ".", TextFormatting.GREEN);
+			} else {
+				say(host, name + " isn't banned.", TextFormatting.GRAY);
+			}
+			break;
+		case "reset":
+			if (acc.entries.remove(key) != null) {
+				acc.markDirty();
+				say(host, "Reset " + name + "'s login. Next time they join they make a new password with /register.", TextFormatting.GREEN);
+				if (target != null) say(target, "The host reset your login. Next time you join, use /register again.", TextFormatting.GOLD);
+			} else {
+				say(host, name + " doesn't have a login on this world.", TextFormatting.GRAY);
+			}
+			break;
+		default:
+			say(host, "Realm tools: /realm kick <name>, /realm ban <name>, /realm unban <name>, /realm reset <name>", TextFormatting.GRAY);
 		}
 	}
 

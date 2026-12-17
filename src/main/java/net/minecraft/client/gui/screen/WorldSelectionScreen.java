@@ -96,23 +96,20 @@ public class WorldSelectionScreen extends Screen {
             this.renderTooltip(Lists.newArrayList(Splitter.on("\n").split(this.worldVersTooltip)), p_render_1_, p_render_2_);
         }
 
-        String text = I18n.format("directConnect.lanWorld");
+        String text = "Join a Realm"; // Eaglercraft Online Realms (replaces the old shared-world relays)
         int w = mc.fontRenderer.getStringWidth(text);
-        boolean hover = p_render_1_ > 1 && p_render_2_ > 1 && p_render_1_ < (w * 3 / 4) + 7 &&p_render_2_ < 12;
+        boolean hover = p_render_1_ > 1 && p_render_2_ > 1 && p_render_1_ < w + 7 && p_render_2_ < 14;
         drawString(mc.fontRenderer, TextFormatting.UNDERLINE + text, 5, 5, hover ? 0xFFEEEE22 : 0xFFCCCCCC);
 
     }
 
     @Override
     public boolean mouseClicked(double xx, double yy, int btn) {
-        String text = I18n.format("directConnect.lanWorld");
+        String text = "Join a Realm";
         int w = mc.fontRenderer.getStringWidth(text);
-        if (xx > 2 && yy > 2 && xx < (w * 3 / 4) + 5 && yy < 12) {
-            if (LANServerController.supported()) {
-                mc.displayGuiScreen(new ScreenLANConnect(this));
-            } else {
-                mc.displayGuiScreen(new ScreenLANNotSupported(this));
-            }
+        if (xx > 2 && yy > 2 && xx < w + 7 && yy < 14) {
+            mc.displayGuiScreen(new eaglercraftonline.RealmsScreen(this));
+            return true;
         }
         return super.mouseClicked(xx, yy, btn);
     }

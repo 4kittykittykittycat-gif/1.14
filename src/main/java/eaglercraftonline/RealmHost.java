@@ -319,6 +319,29 @@ public final class RealmHost {
 		return true;
 	}
 
+	/** Banned names for the host's Players screen (filled by the server's reply to /realm bans). */
+	public static java.util.List<String> bans = new java.util.ArrayList<>();
+	public static long bansUpdated = 0L;
+
+	public static boolean onChat(net.minecraft.util.text.ITextComponent c) {
+		if (c == null) return false;
+		String t = c.getString();
+		int i = t.indexOf("[eo-realm-bans]");
+		if (i < 0 || !t.startsWith("\u00a7r")) return false;
+		String list = t.substring(i + "[eo-realm-bans]".length());
+		java.util.List<String> b = new java.util.ArrayList<>();
+		for (String n : list.split(",")) if (!n.trim().isEmpty()) b.add(n.trim());
+		bans = b;
+		bansUpdated = System.currentTimeMillis();
+		return true;
+	}
+
+	/** Host tools: sends /realm ... from the host's player (handled by the integrated server, never shown). */
+	public static void hostCommand(String cmd) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player != null) mc.player.sendChatMessage("/realm " + cmd);
+	}
+
 	/** Address to join a realm by code (through the player's region). */
 	public static String joinAddress(String c) {
 		String a = EaglercraftOnlineNet.call("__eaglercraftOnlineRealmAddr", c);

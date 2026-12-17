@@ -91,6 +91,9 @@ public class NetHandlerLoginServer implements IServerLoginNetHandler {
                 && this.server.getServerOwner().equalsIgnoreCase(this.loginGameProfile.getName())) {
             s = "That name belongs to the host of this world.";
         }
+        if (s == null && !net.lax1dude.eaglercraft.sp.SingleplayerServerController.PLAYER_CHANNEL.equals(this.networkManager.playerChannel) && this.loginGameProfile != null) {
+            s = eaglercraftonline.RealmGuard.banMessage(this.server, this.loginGameProfile.getName());
+        }
         if (s != null) {
             this.func_194026_b(new StringTextComponent(s));
         } else {
