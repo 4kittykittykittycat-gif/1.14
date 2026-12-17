@@ -1,5 +1,8 @@
 name: Bedrock join test (real account)
-on: workflow_dispatch
+on:
+  push:
+    branches: [ci-build-html]
+    paths: [".github/workflows/bedrock-join-test.yml"]
 permissions:
   contents: write
 jobs:
