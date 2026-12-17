@@ -89,7 +89,7 @@
 	// Top Servers: set in Eaglercraft Online Panel. Banned servers are removed by the site; the last copy is kept for offline.
 	var KEY = "eaglercraftonline.topServers";
 	try { var c = JSON.parse(get(KEY) || "null"); if (c && typeof c.length === "number") window.__eaglercraftOnlineTopServers = c; } catch (e) { }
-	var url = (location.protocol === "https:" && /(^|\.)eaglercraft\.online$/.test(location.hostname)) ? "/api/servers" : "https://eaglercraft.online/api/servers";
+	var url = (location.protocol === "https:" && /(^|\.)(eaglercraft\.online|eaglercraftonline\.com|chromiumclient\.com)$/.test(location.hostname)) ? "/api/servers" : "https://eaglercraft.online/api/servers";
 	try {
 		fetch(url, { credentials: "omit", cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
 			if (d && d.servers && typeof d.servers.length === "number") {
