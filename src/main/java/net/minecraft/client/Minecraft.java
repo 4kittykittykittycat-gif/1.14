@@ -868,7 +868,7 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
         this.updateDisplay(true);
         this.mainWindow.setRenderPhase("Post render");
         ++this.fpsCounter;
-        boolean flag = this.isSingleplayer() && (this.currentScreen != null && this.currentScreen.isPauseScreen() || this.loadingGui != null && this.loadingGui.isPauseScreen()) && !(this.integratedServer != null && this.integratedServer.getPublic());
+        boolean flag = this.isSingleplayer() && (this.currentScreen != null && this.currentScreen.isPauseScreen() || this.loadingGui != null && this.loadingGui.isPauseScreen()) && !(this.integratedServer != null && this.integratedServer.getPublic()) && !eaglercraftonline.RealmHost.isHosting(); // a realm keeps running for its players
         if (this.isGamePaused != flag) {
             if (this.isGamePaused) {
                 this.renderPartialTicksPaused = this.timer.renderPartialTicks;
