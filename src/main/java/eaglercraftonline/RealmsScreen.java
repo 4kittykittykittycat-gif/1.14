@@ -143,9 +143,9 @@ public class RealmsScreen extends Screen {
 			GlStateManager.enableBlend();
 			AbstractGui.blit(left, top, 0.0F, 0.0F, 32, 32, 32, 32);
 			GlStateManager.disableBlend();
-			mc.fontRenderer.drawString("Realm " + this.code, (float) (left + 35), (float) (top + 1), 0xFFFFFF);
+			mc.fontRenderer.drawString("Realm " + this.code.toLowerCase(), (float) (left + 35), (float) (top + 1), 0xFFFFFF);
 			mc.fontRenderer.drawString("\u00a77" + this.version + "  \u00b7  " + modeName(this.mode), (float) (left + 35), (float) (top + 12), 0xFFFFFF);
-			mc.fontRenderer.drawString((this.secure ? "\u00a7aSecure \u00a78\u00b7 " : "\u00a76Not secure \u00a78\u00b7 ") + "\u00a78Join with code " + this.code, (float) (left + 35), (float) (top + 23), 0xFFFFFF);
+			mc.fontRenderer.drawString((this.secure ? "\u00a7aSecure \u00a78\u00b7 " : "\u00a76Not secure \u00a78\u00b7 ") + "\u00a78" + this.code.toLowerCase() + ".eaglerhost.xyz", (float) (left + 35), (float) (top + 23), 0xFFFFFF);
 			String pl = "\u00a77" + this.players + "\u00a78/\u00a77" + this.max;
 			mc.fontRenderer.drawString(pl, (float) (left + width - 15 - mc.fontRenderer.getStringWidth(pl)), (float) (top + 1), 0xFFFFFF);
 			AbstractGui.fill(left + width - 12, top + 3, left + width - 10, top + 8, 0xFF55FF55);
@@ -176,7 +176,7 @@ public class RealmsScreen extends Screen {
 			this.mc.keyboardListener.enableRepeatEvents(true);
 			int cx = this.width / 2, cy = this.height / 2;
 			this.field = new TextFieldWidget(this.font, cx - 100, cy - 10, 200, 20, "Realm code");
-			this.field.setMaxStringLength(8);
+			this.field.setMaxStringLength(30);
 			this.field.setFocused2(true);
 			this.children.add(this.field);
 			this.setFocused(this.field);
@@ -185,7 +185,10 @@ public class RealmsScreen extends Screen {
 		}
 
 		private String code() {
-			return this.field.getText().toUpperCase().replaceAll("[^A-Z0-9]", "");
+			String t = this.field.getText().toLowerCase().trim();
+			int dot = t.indexOf('.');
+			if (dot > 0) t = t.substring(0, dot); // accept a pasted foxmap.eaglerhost.xyz too
+			return t.replaceAll("[^a-z0-9]", "");
 		}
 
 		private void go() {
@@ -202,9 +205,7 @@ public class RealmsScreen extends Screen {
 
 		public void tick() {
 			this.field.tick();
-			String up = this.code();
-			if (!up.equals(this.field.getText())) this.field.setText(up);
-			this.join.active = up.length() >= 4;
+			this.join.active = this.code().length() >= 4;
 		}
 
 		public void removed() {
@@ -218,7 +219,7 @@ public class RealmsScreen extends Screen {
 		public void render(int mx, int my, float pt) {
 			this.renderBackground();
 			this.drawCenteredString(this.font, this.title.getFormattedText(), this.width / 2, this.height / 2 - 50, 0xFFFFFF);
-			this.drawCenteredString(this.font, "\u00a77Type the code the host shared with you", this.width / 2, this.height / 2 - 34, 0xFFFFFF);
+			this.drawCenteredString(this.font, "\u00a77Type the code the host shared with you, like foxmap", this.width / 2, this.height / 2 - 34, 0xFFFFFF);
 			this.field.render(mx, my, pt);
 			super.render(mx, my, pt);
 		}

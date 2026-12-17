@@ -19,7 +19,7 @@ public class RealmHostScreen extends Screen {
 		this.children.clear();
 		int cx = this.width / 2, cy = this.height / 2;
 		if (RealmHost.isHosting()) {
-			this.addButton(new Button(cx - 100, cy + 24, 98, 20, "Copy Code", (b) -> EaglercraftOnlineNet.call("__eaglercraftOnlineCopy", RealmHost.getCode())));
+			this.addButton(new Button(cx - 100, cy + 24, 98, 20, "Copy Code", (b) -> EaglercraftOnlineNet.call("__eaglercraftOnlineCopy", RealmHost.getCode().toLowerCase() + ".eaglerhost.xyz")));
 			this.addButton(new Button(cx + 2, cy + 24, 98, 20, "Close Realm", (b) -> { RealmHost.stop(); this.init(); }));
 		} else {
 			this.addButton(new Button(cx - 100, cy - 30, 200, 20, secureLabel(), (b) -> {
@@ -63,10 +63,10 @@ public class RealmHostScreen extends Screen {
 				com.mojang.blaze3d.platform.GlStateManager.pushMatrix();
 				com.mojang.blaze3d.platform.GlStateManager.translatef((float) cx, (float) (cy - 30), 0.0F);
 				com.mojang.blaze3d.platform.GlStateManager.scalef(3.0F, 3.0F, 1.0F);
-				this.drawCenteredString(this.font, code, 0, 0, 0xFFFFFF);
+				this.drawCenteredString(this.font, code.toLowerCase(), 0, 0, 0xFFFFFF);
 				com.mojang.blaze3d.platform.GlStateManager.popMatrix();
 			}
-			this.drawCenteredString(this.font, "\u00a77Players: \u00a7f" + RealmHost.players() + "\u00a77   Any version can join, Java too: \u00a7f" + (code.isEmpty() ? "..." : code.toLowerCase() + ".lan.eaglercraft.online"), cx, cy + 4, 0xFFFFFF);
+			this.drawCenteredString(this.font, "\u00a77Players: \u00a7f" + RealmHost.players() + "\u00a77   Any version can join, Java too: \u00a7f" + (code.isEmpty() ? "..." : code.toLowerCase() + ".eaglerhost.xyz"), cx, cy + 4, 0xFFFFFF);
 		} else {
 			this.drawCenteredString(this.font, "Let friends on any version join this world", cx, cy - 70, 0xFFFFFF);
 			this.drawCenteredString(this.font, "\u00a77Private: share a code.   Public: listed in everyone's Realms.", cx, cy - 56, 0xFFFFFF);

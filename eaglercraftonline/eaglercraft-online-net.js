@@ -323,8 +323,7 @@
 	var HOST_PORT = 25566, JOIN_PORT = 25565;
 	var API = (location.protocol === "https:" && /(^|\.)(eaglercraft\.online|eaglercraftonline\.com|chromiumclient\.com)$/.test(location.hostname)) ? "" : "https://eaglercraft.online";
 	// One Realms server for every region, so everyone sees the same realms and codes
-	var REALMS_HOST = "64-177-48-24";
-	function regionIp() { return REALMS_HOST; }
+	var REALMS_DOMAIN = "eaglerhost.xyz", REALMS_HUB = "hub.eaglerhost.xyz";
 	function b64(u8) { var s = ""; for (var i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s); }
 	function unb64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 	function frame(type, stream, data) {
@@ -336,7 +335,7 @@
 	function openDirect() {
 		return new Promise(function (resolve) {
 			var ws, t;
-			try { ws = new WebSocket("wss://" + regionIp() + ".sslip.io/realm"); } catch (e) { return resolve(null); }
+			try { ws = new WebSocket("wss://" + REALMS_HUB + "/realm"); } catch (e) { return resolve(null); }
 			ws.binaryType = "arraybuffer";
 			t = setTimeout(function () { try { ws.close(); } catch (e) { } resolve(null); }, 5000);
 			ws.onopen = function () { clearTimeout(t); resolve(ws); };
@@ -363,7 +362,7 @@
 					reader = { read: async function () { while (!q.length && !ended) await new Promise(function (r) { wake = r; }); return q.length ? { done: false, value: q.shift() } : { done: true }; } };
 				} else {
 					if (typeof window.__wispcraftTcp !== "function") throw new Error("Realms need the region connection (Wisp).");
-					var conn = await window.__wispcraftTcp(regionIp() + ".sslip.io:" + HOST_PORT);
+					var conn = await window.__wispcraftTcp(REALMS_HUB + ":" + HOST_PORT);
 					h.writer = conn.write.getWriter();
 					reader = conn.read.getReader();
 				}
@@ -404,7 +403,7 @@
 	window.__eaglercraftOnlineRealmStop = function () { if (host) { host.closed = true; try { host.writer && host.writer.close(); } catch (e) { } } host = null; return ""; };
 	window.__eaglercraftOnlineRealmAddr = function (code) {
 		code = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
-		return code ? "java://" + code.toLowerCase() + "." + regionIp() + ".sslip.io:" + JOIN_PORT : "";
+		return code ? "java://" + code.toLowerCase() + "." + REALMS_DOMAIN + ":" + JOIN_PORT : "";
 	};
 	var list = { at: 0, text: "", loading: false };
 	window.__eaglercraftOnlineRealmList = function () {
