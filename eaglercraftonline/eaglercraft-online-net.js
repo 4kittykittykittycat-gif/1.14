@@ -417,3 +417,60 @@
 		return list.text;
 	};
 })();
+
+
+/* Chromium tag: the logo next to the names of people who play on Chromium Client, in the tab list, in chat and over
+   heads. Same system as 26.2 Premade Fabric (Chromium Social): the account server's /api/inbox answers who else is on
+   the server you are on ("here"). Needs a signed-in launcher account; people who hide their status or server are left
+   out by the server. A private realm's code is never sent: only a short number made from it, enough to match players. */
+(function () {
+	"use strict";
+	if (window.__eaglercraftOnlineTag) return;
+	var API = (location.protocol === "https:" && /(^|\.)(eaglercraft\.online|eaglercraftonline\.com|chromiumclient\.com)$/.test(location.hostname)) ? "" : "https://eaglercraft.online";
+	var EVERY = 30000, RETRY = 5000;
+	var S = { key: null, out: "", at: 0, wait: 0, busy: false, told: false };
+	function token() { try { var a = JSON.parse(localStorage.getItem("chromium.account.v1") || "null"); return a && a.token && a.user ? String(a.token) : ""; } catch (e) { return ""; } }
+	function serverKey(addr) {
+		var a = String(addr || "").trim().toLowerCase();
+		if (!a || /^shared:/.test(a)) return "";
+		return a.replace(/^java:\/\//, "").replace(/\/+$/, "").replace(/:25565$/, "").slice(0, 64);
+	}
+	function realmCode(key) { var m = /^([a-z0-9]{1,8})\.eaglerhost\.xyz$/.exec(key); return m ? m[1] : ""; }
+	// 12 bits of FNV-1a: many codes share each number, so it doesn't give the code away
+	function hidden(code) { var h = 2166136261; for (var i = 0; i < code.length; i++) { h ^= code.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 12; h ^= h >>> 24; return "Realm #" + ("00" + (h & 4095).toString(16)).slice(-3); }
+	function publicName(key) {
+		var code = realmCode(key);
+		if (!code) return Promise.resolve(key);
+		return fetch(API + "/api/realms", { credentials: "omit", cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+			var open = (d && d.realms || []).some(function (r) { return String(r.code || "").toLowerCase() === code; });
+			return open ? key : hidden(code);
+		}, function () { return hidden(code); });
+	}
+	function post(tok, server, name) {
+		var b = { presence: { state: "playing", live: true, server: server || null, instance: null } };
+		if (server) b.here = 1;
+		if (/^[A-Za-z0-9_]{3,16}$/.test(name)) b.mcName = name;
+		return fetch(API + "/api/inbox", { method: "POST", credentials: "omit", cache: "no-store", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify(b) }).then(function (r) { return r.json(); });
+	}
+	/* arg: "<server address or empty>\t<name in game>". Returns "name:kind" lines (kind: owner, media, player). */
+	window.__eaglercraftOnlineTag = function (arg) {
+		var p = String(arg).split("\t"), key = serverKey(p[0]), name = p[1] || "", now = Date.now(), tok = token();
+		if (key !== S.key) { S.key = key; S.out = ""; S.at = 0; S.wait = 0; }
+		if (!tok) { S.out = ""; return ""; }
+		if (!key) {
+			// left the server: say so once, so the tag doesn't stay behind for others
+			if (S.told && !S.busy) { S.told = false; post(tok, "", name).catch(function () { }); }
+			return "";
+		}
+		if (S.busy || now - S.at < S.wait) return S.out;
+		S.busy = true; S.at = now; S.wait = EVERY;
+		publicName(key).then(function (srv) { return post(tok, srv, name); }).then(function (d) {
+			S.busy = false; S.told = true;
+			if (S.key !== key) return;
+			if (!d || !d.ok) { S.out = ""; return; }
+			S.out = (d.here || []).filter(function (h) { return h && /^[a-z0-9_]{3,16}$/.test(h.mc); })
+				.map(function (h) { return h.mc + ":" + (h.icon === "owner" || h.icon === "media" ? h.icon : "player"); }).join("\n");
+		}, function () { S.busy = false; if (S.key === key) S.wait = RETRY; });
+		return S.out;
+	};
+})();

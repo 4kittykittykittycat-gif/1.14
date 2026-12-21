@@ -660,7 +660,9 @@ public class ClientPlayNetHandler implements IClientPlayNetHandler {
     public void handleChat(SChatPacket packetIn) {
         PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.client);
         if (eaglercraftonline.RealmHost.onChat(packetIn.getChatComponent())) return; // Realms host tools data, not shown
-        this.client.ingameGUI.addChatMessage(packetIn.getType(), packetIn.getChatComponent());
+        net.minecraft.util.text.ITextComponent line = packetIn.getChatComponent();
+        if (packetIn.getType() != net.minecraft.util.text.ChatType.GAME_INFO) line = eaglercraftonline.ChromiumTag.chat(line); // logo next to Chromium players' names
+        this.client.ingameGUI.addChatMessage(packetIn.getType(), line);
     }
 
     public void handleAnimation(SAnimateHandPacket packetIn) {

@@ -341,6 +341,9 @@ public abstract class LivingRenderer<T extends LivingEntity, M extends EntityMod
          float f = entity.shouldRenderSneaking() ? 32.0F : 64.0F;
          if (!(d0 >= (double)(f * f))) {
             String s = entity.getDisplayName().getFormattedText();
+            if (entity instanceof net.minecraft.entity.player.PlayerEntity) {
+               s = eaglercraftonline.ChromiumTag.prefix(((net.minecraft.entity.player.PlayerEntity) entity).getGameProfile().getName()) + s;
+            }
             GlStateManager.alphaFunc(516, 0.1F);
             this.renderEntityName(entity, x, y, z, s, d0);
          }

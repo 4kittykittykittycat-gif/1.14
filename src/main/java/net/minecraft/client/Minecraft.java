@@ -1270,6 +1270,7 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
         try {
             eaglercraftonline.EaglercraftOnlineAccounts.tick(); // account and skin from the launcher or the account screens
             eaglercraftonline.RealmHost.tick(); // players in this world's realm
+            eaglercraftonline.ChromiumTag.tick(); // logo next to Chromium players' names
         } catch (Throwable t) {
         }
         if (this.rightClickDelayTimer > 0) {

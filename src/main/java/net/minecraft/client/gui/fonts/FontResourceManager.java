@@ -79,7 +79,7 @@ public class FontResourceManager implements AutoCloseable {
                                 try {
                                     String s1 = JSONUtils.getString(jsonobject, "type");
                                     GlyphProviderTypes glyphprovidertypes = GlyphProviderTypes.byName(s1);
-                                    if (!FontResourceManager.this.forceUnicodeFont || glyphprovidertypes == GlyphProviderTypes.LEGACY_UNICODE || !resourcelocation1.equals(Minecraft.DEFAULT_FONT_RENDERER_NAME)) {
+                                    if (!FontResourceManager.this.forceUnicodeFont || glyphprovidertypes == GlyphProviderTypes.LEGACY_UNICODE || "minecraft:font/chromium_logo.png".equals(JSONUtils.getString(jsonobject, "file", "")) || !resourcelocation1.equals(Minecraft.DEFAULT_FONT_RENDERER_NAME)) {
                                         profilerIn.startSection(s1);
                                         list.add(glyphprovidertypes.getFactory(jsonobject).create(resourceManagerIn));
                                         profilerIn.endSection();

@@ -66,7 +66,7 @@ public class Font implements AutoCloseable {
                 IGlyph iglyph = (IGlyph) (c0 == ' ' ? field_212461_c : iglyphprovider1.func_212248_a(c0));
                 if (iglyph != null) {
                     set.add(iglyphprovider1);
-                    if (iglyph != DefaultGlyph.INSTANCE) {
+                    if (iglyph != DefaultGlyph.INSTANCE && !eaglercraftonline.ChromiumTag.isLogo(c0)) {
                         int width = MathHelper.ceil(iglyph.getAdvance(false));
                         CharArrayList chars = this.glyphsByWidth.get(width);
                         if (chars == null) {

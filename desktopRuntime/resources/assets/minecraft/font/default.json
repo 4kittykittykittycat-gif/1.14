@@ -2,6 +2,14 @@
     "providers": [
         {
             "type": "bitmap",
+            "file": "minecraft:font/chromium_logo.png",
+            "ascent": 7,
+            "chars": [
+                "\uebc0\uebc1\uebc2"
+            ]
+        },
+        {
+            "type": "bitmap",
             "file": "minecraft:font/nonlatin_european.png",
             "ascent": 7,
             "chars": [
