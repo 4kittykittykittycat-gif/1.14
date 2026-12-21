@@ -436,8 +436,8 @@
 		return a.replace(/^java:\/\//, "").replace(/\/+$/, "").replace(/:25565$/, "").slice(0, 64);
 	}
 	function realmCode(key) { var m = /^([a-z0-9]{1,8})\.eaglerhost\.xyz$/.exec(key); return m ? m[1] : ""; }
-	// 12 bits of FNV-1a: many codes share each number, so it doesn't give the code away
-	function hidden(code) { var h = 2166136261; for (var i = 0; i < code.length; i++) { h ^= code.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 12; h ^= h >>> 24; return "Realm #" + ("00" + (h & 4095).toString(16)).slice(-3); }
+	// 5 bits of FNV-1a: there are only 900 word codes, so about 28 of them share each number
+	function hidden(code) { var h = 2166136261; for (var i = 0; i < code.length; i++) { h ^= code.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 12; h ^= h >>> 24; return "Realm #" + ((h & 31) + 1); }
 	function publicName(key) {
 		var code = realmCode(key);
 		if (!code) return Promise.resolve(key);
