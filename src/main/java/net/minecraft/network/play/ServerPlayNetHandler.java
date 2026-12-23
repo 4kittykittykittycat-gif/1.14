@@ -1223,8 +1223,9 @@ public class ServerPlayNetHandler implements IServerPlayNetHandler {
     public void processClientSettings(CClientSettingsPacket packetIn) {
         PacketThreadUtil.checkThreadAndEnqueue(packetIn, this, this.player.getServerWorld());
         this.player.handleClientSettings(packetIn);
-        if (this.server instanceof net.lax1dude.eaglercraft.sp.server.EaglerMinecraftServer) {
-            int viewDistance = net.minecraft.util.math.MathHelper.clamp(packetIn.getViewDistance(), 2, 32);
+        // only the world's owner decides: a guest with 32 chunks would make the owner's computer load them all
+        if (this.server instanceof net.lax1dude.eaglercraft.sp.server.EaglerMinecraftServer && !eaglercraftonline.RealmGuard.isGuest(this.player)) {
+            int viewDistance = net.lax1dude.eaglercraft.sp.server.EaglerIntegratedServerWorker.ownerViewDistance(net.minecraft.util.math.MathHelper.clamp(packetIn.getViewDistance(), 2, 32));
             if (viewDistance != this.server.getPlayerList().getViewDistance()) {
                 this.server.getPlayerList().setViewDistance(viewDistance);
             }

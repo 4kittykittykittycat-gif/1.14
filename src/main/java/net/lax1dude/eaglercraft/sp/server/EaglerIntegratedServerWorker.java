@@ -90,6 +90,13 @@ public class EaglerIntegratedServerWorker {
         return currentProcess;
     }
 
+    /** The view distance for the owner's setting: capped while a realm is open, the setting comes back afterwards */
+    public static int ownerViewDistance(int wanted) {
+        if (realmSavedViewDistance <= 0) return wanted;
+        realmSavedViewDistance = wanted;
+        return Math.max(3, Math.min(wanted, REALM_VIEW_DISTANCE));
+    }
+
     public static boolean getChannelExists(String channel) {
         return openChannels.containsKey(channel);
     }
