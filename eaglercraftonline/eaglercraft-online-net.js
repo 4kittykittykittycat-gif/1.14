@@ -322,6 +322,9 @@
 	"use strict";
 	var HOST_PORT = 25566, JOIN_PORT = 25565;
 	var API = (location.protocol === "https:" && /(^|\.)(eaglercraft\.online|eaglercraftonline\.com|chromiumclient\.com)$/.test(location.hostname)) ? "" : "https://eaglercraft.online";
+	// The browser's own WebSocket, kept before wispcraft.js puts its own in place: that one took the hub for a Java server,
+	// never connected, and every host waited 5 seconds and then used the slow Wisp route
+	var PageWebSocket = window.WebSocket;
 	// One Realms server for every region, so everyone sees the same realms and codes
 	var REALMS_DOMAIN = "eaglerhost.xyz", REALMS_HUB = "hub.eaglerhost.xyz";
 	function b64(u8) { var s = ""; for (var i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s); }
@@ -335,7 +338,7 @@
 	function openDirect() {
 		return new Promise(function (resolve) {
 			var ws, t;
-			try { ws = new WebSocket("wss://" + REALMS_HUB + "/realm"); } catch (e) { return resolve(null); }
+			try { ws = new PageWebSocket("wss://" + REALMS_HUB + "/realm"); } catch (e) { return resolve(null); }
 			ws.binaryType = "arraybuffer";
 			t = setTimeout(function () { try { ws.close(); } catch (e) { } resolve(null); }, 5000);
 			ws.onopen = function () { clearTimeout(t); resolve(ws); };
