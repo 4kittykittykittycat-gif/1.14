@@ -29,6 +29,7 @@ public class IntegratedServerPlayerNetworkManager extends NetworkManager {
     private final boolean enableSendCompression;
     private boolean firstPacket = true;
     private List<byte[]> fragmentedPacket = new ArrayList<>();
+    private boolean kicked = false;
 
     public IntegratedServerPlayerNetworkManager(String playerChannel) {
         super(PacketDirection.SERVERBOUND);
@@ -70,6 +71,16 @@ public class IntegratedServerPlayerNetworkManager extends NetworkManager {
         }
     }
 
+    /**
+     * Tells the player why, and closes the connection in the next tick: whoever kicks can be in the middle of the player
+     * list or of this player's packets. The world's owner can't be kicked.
+     */
+    public void kick(ITextComponent reason) {
+        if (kicked || SingleplayerServerController.PLAYER_CHANNEL.equals(playerChannel)) return;
+        sendPacket(new net.minecraft.network.play.server.SDisconnectPacket(reason));
+        kicked = true;
+    }
+
     public void addRecievedPacket(byte[] next) {
         recievedPacketBuffer.add(next);
     }
@@ -78,7 +89,7 @@ public class IntegratedServerPlayerNetworkManager extends NetworkManager {
     public void processReceivedPackets() {
         if (getNetHandler() == null) return;
 
-        while (!recievedPacketBuffer.isEmpty()) {
+        while (!kicked && !recievedPacketBuffer.isEmpty()) {
             byte[] data = recievedPacketBuffer.remove(0);
             byte[] fullData;
 
@@ -264,7 +275,13 @@ public class IntegratedServerPlayerNetworkManager extends NetworkManager {
     }
 
     public void tick() {
+        if (kicked) {
+            recievedPacketBuffer.clear();
+            EaglerIntegratedServerWorker.closeChannel(playerChannel);
+            return;
+        }
         processReceivedPackets();
+        if (kicked) return;
         if (getNetHandler() instanceof net.minecraft.server.network.NetHandlerLoginServer) {
             ((net.minecraft.server.network.NetHandlerLoginServer) getNetHandler()).update();
         } else if (getNetHandler() instanceof net.minecraft.network.play.ServerPlayNetHandler) {

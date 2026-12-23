@@ -197,8 +197,9 @@ public class ServerPlayNetHandler implements IServerPlayNetHandler {
     }
 
     public void disconnect(ITextComponent textComponent) {
-        this.netManager.disableAutoRead();
-        this.server.runImmediately(this.netManager::handleDisconnection);
+        if (this.netManager instanceof net.lax1dude.eaglercraft.sp.server.socket.IntegratedServerPlayerNetworkManager) {
+            ((net.lax1dude.eaglercraft.sp.server.socket.IntegratedServerPlayerNetworkManager) this.netManager).kick(textComponent);
+        }
     }
 
     public void processInput(CInputPacket packetIn) {
