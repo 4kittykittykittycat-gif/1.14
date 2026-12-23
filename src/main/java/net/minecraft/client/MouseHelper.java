@@ -298,9 +298,11 @@ public class MouseHelper {
    }
 
    public void ungrabMouse() {
+      // also when the browser refused the lock (mouseGrabbed is false then): otherwise it still wants the mouse, and the
+      // first click in the menu grabs it instead of pressing a button
+      Mouse.setGrabbed(false);
       if (this.mouseGrabbed) {
          this.mouseGrabbed = false;
-         Mouse.setGrabbed(false);
          this.mouseX = (double)(this.minecraft.mainWindow.getWidth() / 2);
          this.mouseY = (double)(this.minecraft.mainWindow.getHeight() / 2);
       }
