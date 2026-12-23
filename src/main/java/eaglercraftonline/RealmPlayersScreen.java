@@ -70,8 +70,8 @@ public class RealmPlayersScreen extends Screen {
 	public void render(int mx, int my, float pt) {
 		this.renderBackground();
 		int cx = this.width / 2, y = 52;
-		this.drawCenteredString(this.font, this.title.getFormattedText(), cx, 16, 0xFFFFFF);
-		this.drawCenteredString(this.font, "\u00a77Reset login lets a guest who forgot their password /register again.", cx, 30, 0xFFFFFF);
+		this.drawCenteredString(this.font, this.title.getFormattedText(), cx, 9, 0xFFFFFF);
+		this.drawCenteredString(this.font, "\u00a77Reset login lets a guest who forgot their password /register again.", cx, 23, 0xFFFFFF);
 		this.drawString(this.font, "\u00a7lIn your realm", cx - 158, y - 12, 0xFFFFFF);
 		if (this.lastGuests.isEmpty()) {
 			this.drawString(this.font, "\u00a77Nobody has joined yet.", cx - 158, y + 6, 0xFFFFFF);

@@ -112,7 +112,8 @@ public class CreateBuffetWorldScreen extends Screen {
     }
 
     public void render(int p_render_1_, int p_render_2_, float p_render_3_) {
-        this.renderDirtBackground(0);
+        // drawn once here: a list draws the background itself otherwise, and the second list would paint over the first
+        if (this.mc.world == null) this.renderBackground(); else this.renderDirtBackground(0);
         this.biomeList.render(p_render_1_, p_render_2_, p_render_3_);
         this.drawCenteredString(this.font, this.title.getFormattedText(), this.width / 2, 8, 16777215);
         this.drawCenteredString(this.font, I18n.format("createWorld.customize.buffet.generator"), this.width / 2, 30, 10526880);
