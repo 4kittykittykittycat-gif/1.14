@@ -331,6 +331,8 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
                 }
 
                 return;
+            } catch (net.lax1dude.eaglercraft.internal.ContextLostError err) {
+                throw err; // ClientMain shows its own screen
             } catch (ReportedException reportedexception) {
                 net.lax1dude.eaglercraft.internal.PlatformRuntime.printJSExceptionIfBrowser(reportedexception);
                 this.addGraphicsAndWorldToCrashReport(reportedexception.getCrashReport());
@@ -777,6 +779,7 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
     }
 
     private void runGameLoop(boolean renderWorldIn) {
+        net.lax1dude.eaglercraft.Display.checkContextLost();
         net.lax1dude.eaglercraft.internal.PlatformWebRTC.runScheduledTasks();
         this.mainWindow.setRenderPhase("Pre render");
         long i = Util.nanoTime();

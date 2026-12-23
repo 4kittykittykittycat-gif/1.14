@@ -61,6 +61,34 @@
 			return [r.id, r.name, r.url, typeof c === "number" ? String(c) : "-"].join("\t");
 		}).join("\n");
 	};
+	/* Worlds: the same worlds open in two tabs would overwrite each other. The tab that opens Singleplayer first keeps
+	   them until it is closed (the browser frees the lock, also after a crash). */
+	(function () {
+		var NAME = "eaglercraft-online-worlds-1.14.4", mine = false, other = false, L = null;
+		try { L = navigator.locks; } catch (e) { }
+		function look() {
+			if (mine || !L) return;
+			try {
+				L.query().then(function (s) { other = !mine && (s.held || []).some(function (l) { return l.name === NAME; }); }, function () { other = false; });
+			} catch (e) { other = false; }
+		}
+		look();
+		setInterval(look, 2000);
+		window.addEventListener("focus", look);
+		window.__eaglercraftOnlineWorldsBusy = function () {
+			if (mine || !L) return "no";
+			if (other) { look(); return "yes"; }
+			mine = true;
+			try {
+				L.request(NAME, { ifAvailable: true }, function (l) {
+					if (!l) { mine = false; other = true; return; }
+					return new Promise(function () { });
+				}).catch(function () { });
+			} catch (e) { }
+			return "no";
+		};
+	})();
+
 	window.__eaglercraftOnlineGetWisp = function () {
 		return get("eaglercraftonline.wisp.url") || get("wispcraft_wispurl") || DEFAULT_WISP;
 	};

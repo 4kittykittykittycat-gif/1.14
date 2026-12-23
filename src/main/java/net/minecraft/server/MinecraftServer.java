@@ -696,7 +696,9 @@ public abstract class MinecraftServer extends RecursiveEventLoop<TickDelayedTask
             this.statusResponse.getPlayers().setPlayers(agameprofile);
         }
 
-        if (this.tickCounter % 6000 == 0) {
+        // every 45 seconds, and soon after opening: a closed browser tab can't save anything, and a new world isn't even
+        // in the list before its first save (Java Edition: every 5 minutes)
+        if (this.tickCounter % 900 == 0 || this.tickCounter == 60) {
             LOGGER.debug("Autosave started");
             this.profiler.startSection("save");
             this.playerList.saveAllPlayerData();

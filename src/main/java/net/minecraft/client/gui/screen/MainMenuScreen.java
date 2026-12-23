@@ -168,6 +168,12 @@ public class MainMenuScreen extends Screen {
 
     private void addSingleplayerMultiplayerButtons(int yIn, int rowHeightIn) {
         this.addButton(new Button(this.width / 2 - 100, yIn, 200, 20, I18n.format("menu.singleplayer"), (p_213089_1_) -> {
+            if (eaglercraftonline.EaglercraftOnlineNet.worldsOpenInOtherTab()) {
+                this.mc.displayGuiScreen(new AlertScreen(() -> this.mc.displayGuiScreen(this),
+                        new net.minecraft.util.text.StringTextComponent("Your worlds are open in another tab"),
+                        new net.minecraft.util.text.StringTextComponent("Close the other tab first, then try again. Two tabs would overwrite each other's world.")));
+                return;
+            }
             this.mc.displayGuiScreen(new WorldSelectionScreen(this));
         }));
         this.addButton(new Button(this.width / 2 - 100, yIn + rowHeightIn * 1, 200, 20, I18n.format("menu.multiplayer"), (p_213086_1_) -> {

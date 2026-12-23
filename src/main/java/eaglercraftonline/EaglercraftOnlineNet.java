@@ -39,6 +39,11 @@ public final class EaglercraftOnlineNet {
 		return out;
 	}
 
+	/** True while another tab has this version's worlds open: two tabs would overwrite each other's world. */
+	public static boolean worldsOpenInOtherTab() {
+		return "yes".equals(call("__eaglercraftOnlineWorldsBusy", ""));
+	}
+
 	public static String currentWisp() {
 		String r = call("__eaglercraftOnlineGetWisp", "");
 		return r == null ? "" : r;

@@ -235,6 +235,11 @@ public class EaglerIntegratedServerWorker {
                     if (!isServerStopped()) {
                         currentProcess.setPaused(pkt.pause);
                         sendIPCPacket(new IPCPacketFFProcessKeepAlive(IPCPacket0BPause.ID));
+                        if (pkt.pause) {
+                            // like Java Edition: the player often closes the tab from here
+                            currentProcess.getPlayerList().saveAllPlayerData();
+                            currentProcess.save(true, false, false);
+                        }
                     } else {
                         logger.error("Client tried to {} while server was stopped", pkt.pause ? "pause" : "unpause");
                         sendTaskFailed();
