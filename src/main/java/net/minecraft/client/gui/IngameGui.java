@@ -373,7 +373,7 @@ public class IngameGui extends AbstractGui {
             this.mc.getProfiler().endSection();
          }
          scoreobjective1 = scoreboard.getObjectiveInDisplaySlot(0);
-         if (!this.mc.gameSettings.keyBindPlayerList.isKeyDown() || this.mc.isIntegratedServerRunning() && this.mc.player.connection.getPlayerInfoMap().size() <= 1 && scoreobjective1 == null) {
+         if (!this.mc.gameSettings.keyBindPlayerList.isKeyDown()) {
             this.overlayPlayerList.setVisible(false);
          } else {
             this.overlayPlayerList.setVisible(true);
