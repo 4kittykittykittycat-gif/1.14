@@ -483,8 +483,13 @@
 		if (/^[A-Za-z0-9_]{3,16}$/.test(name)) b.mcName = name;
 		return fetch(API + "/api/inbox", { method: "POST", credentials: "omit", cache: "no-store", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify(b) }).then(function (r) { return r.json(); });
 	}
-	/* arg: "<server address or empty>\t<name in game>". Returns "name:kind" lines (kind: owner, media, player). */
-	window.__eaglercraftOnlineTag = function (arg) {
+	/* My own logo's color: the last one the account server gave, kept on this device. Gray until it answered once. */
+	var MINE = "eaglercraftOnline.tag.mine", own = "player";
+	try { var o0 = localStorage.getItem(MINE); if (o0 === "owner" || o0 === "media") own = o0; } catch (e) { }
+	function remember(kind) { if (kind === own) return; own = kind; try { localStorage.setItem(MINE, kind); } catch (e) { } }
+	/* arg: "<server address or empty>\t<name in game>". Returns "name:kind" lines (kind: owner, media, player); "*" is me. */
+	window.__eaglercraftOnlineTag = function (arg) { var r = others(arg); return "*:" + own + (r ? "\n" + r : ""); };
+	function others(arg) {
 		var p = String(arg).split("\t"), key = serverKey(p[0]), name = p[1] || "", now = Date.now(), tok = token();
 		if (key !== S.key) { S.key = key; S.out = ""; S.at = 0; S.wait = 0; }
 		if (!tok) { S.out = ""; return ""; }
@@ -499,9 +504,10 @@
 			S.busy = false; S.told = true;
 			if (S.key !== key) return;
 			if (!d || !d.ok) { S.out = ""; return; }
+			(d.here || []).forEach(function (h) { if (h && h.mc && h.mc === name.toLowerCase()) remember(h.icon === "owner" || h.icon === "media" ? h.icon : "player"); });
 			S.out = (d.here || []).filter(function (h) { return h && /^[a-z0-9_]{3,16}$/.test(h.mc); })
 				.map(function (h) { return h.mc + ":" + (h.icon === "owner" || h.icon === "media" ? h.icon : "player"); }).join("\n");
 		}, function () { S.busy = false; if (S.key === key) S.wait = RETRY; });
 		return S.out;
-	};
+	}
 })();
