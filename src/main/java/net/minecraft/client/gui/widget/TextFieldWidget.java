@@ -23,6 +23,15 @@ import java.util.function.Predicate;
 
 @OnlyIn(Dist.CLIENT)
 public class TextFieldWidget extends Widget implements IRenderable, IGuiEventListener {
+    /** The text box being typed in, and the screen it was last drawn on */
+    private static TextFieldWidget typing = null;
+    private static Screen typingOn = null;
+
+    /** True while the player is typing in a text box of the open screen */
+    public static boolean isTyping() {
+        return typing != null && typingOn == Minecraft.getInstance().currentScreen && typing.func_212955_f();
+    }
+
     private final FontRenderer fontRenderer;
     private String text = "";
     private int maxStringLength = 32;
@@ -375,6 +384,10 @@ public class TextFieldWidget extends Widget implements IRenderable, IGuiEventLis
     }
 
     public void renderButton(int p_renderButton_1_, int p_renderButton_2_, float p_renderButton_3_) {
+        if (this.func_212955_f()) {
+            typing = this;
+            typingOn = Minecraft.getInstance().currentScreen;
+        }
         if (this.getVisible()) {
             if (this.getEnableBackgroundDrawing()) {
                 fill(this.x - 1, this.y - 1, this.x + this.width + 1, this.y + this.height + 1, -6250336);

@@ -101,7 +101,7 @@ public abstract class Screen extends FocusableGui implements IRenderable {
 
     public boolean keyPressed(int p_keyPressed_1_, int p_keyPressed_2_, int p_keyPressed_3_) {
         if (this.shouldCloseOnEsc()) {
-            if (this.mc.gameSettings.keyBindClose.matchesKey(p_keyPressed_1_, p_keyPressed_2_)) {
+            if (isCloseBind(p_keyPressed_1_, p_keyPressed_2_)) {
                 this.onClose();
                 return true;
             }
@@ -127,7 +127,20 @@ public abstract class Screen extends FocusableGui implements IRenderable {
     }
 
     public static boolean isCloseKey(int keyCode, int scanCode) {
-        return keyCode == 256 || Minecraft.getInstance().gameSettings.keyBindClose.matchesKey(keyCode, scanCode);
+        return keyCode == 256 || isCloseBind(keyCode, scanCode);
+    }
+
+    /**
+     * The "Close Screen" key is ` (and ~) at first, so it must not close anything while the player is typing: nobody could
+     * write a command like /tp ~ ~ ~. Keys that type nothing (F4 for example) always close.
+     */
+    private static boolean isCloseBind(int keyCode, int scanCode) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!mc.gameSettings.keyBindClose.matchesKey(keyCode, scanCode)) return false;
+        if (keyCode < 32 || keyCode > 162) return true;
+        Screen s = mc.currentScreen;
+        return !(s instanceof ChatScreen || s instanceof EditBookScreen || s instanceof EditSignScreen
+                || net.minecraft.client.gui.widget.TextFieldWidget.isTyping());
     }
 
     public boolean shouldCloseOnEsc() {
