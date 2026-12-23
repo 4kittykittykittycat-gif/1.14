@@ -173,6 +173,7 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
     public Screen currentScreen;
 
     public LoadingGui loadingGui;
+    private int dontPauseTimer = 6;
     public GameRenderer gameRenderer;
     public DebugRenderer debugRenderer;
     protected int leftClickCounter;
@@ -1306,6 +1307,10 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
                 this.displayGuiScreen((Screen) null);
             } else if (this.player.isSleeping() && this.world != null) {
                 this.displayGuiScreen(new SleepInMultiplayerScreen());
+            } else if (this.currentScreen == null && this.world != null && this.loadingGui == null && this.dontPauseTimer <= 0
+                    && !PointerInputAbstraction.isTouchMode() && !net.lax1dude.eaglercraft.Mouse.isMouseGrabbed()) {
+                // Escape frees the mouse and the browser keeps that key press for itself; switching windows frees it too
+                this.displayInGameMenu(false);
             }
         } else if (this.currentScreen != null && this.currentScreen instanceof SleepInMultiplayerScreen && !this.player.isSleeping()) {
             this.displayGuiScreen((Screen) null);
@@ -1313,6 +1318,9 @@ public class Minecraft extends RecursiveEventLoop<Runnable> implements ISnooperI
 
         if (this.currentScreen != null) {
             this.leftClickCounter = 10000;
+            this.dontPauseTimer = 6;
+        } else if (this.dontPauseTimer > 0) {
+            --this.dontPauseTimer;
         }
 
         if (this.currentScreen != null) {
