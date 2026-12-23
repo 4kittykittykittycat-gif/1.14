@@ -115,6 +115,10 @@ public class ServerPlatformSingleplayer {
     @Import(module = "serverPlatformSingleplayer", name = "getNextPacket")
     private static native JS_IPCPacketData getNextPacket();
 
+    /** Sleeps, a message from the game ends it early */
+    @Import(module = "serverPlatformSingleplayer", name = "waitForWork")
+    public static native void waitForWork(int millis);
+
     @Import(module = "platformRuntime", name = "immediateContinue")
     public static native void immediateContinue();
 

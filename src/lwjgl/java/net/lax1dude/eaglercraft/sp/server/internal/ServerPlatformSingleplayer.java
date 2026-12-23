@@ -61,6 +61,10 @@ public class ServerPlatformSingleplayer {
 		return DesktopClientConfigAdapter.instance;
 	}
 
+	public static void waitForWork(int millis) {
+		immediateContinue();
+	}
+
 	public static void immediateContinue() {
 
 	}

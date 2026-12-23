@@ -395,7 +395,12 @@ public class EaglerIntegratedServerWorker {
 
             while (true) {
                 mainLoop(false);
-                ServerPlatformSingleplayer.immediateContinue();
+                int wait = currentProcess != null && currentProcess.isServerRunning() ? currentProcess.getMillisUntilNextTick() : 0;
+                if (wait > 0) {
+                    ServerPlatformSingleplayer.waitForWork(wait);
+                } else {
+                    ServerPlatformSingleplayer.immediateContinue();
+                }
             }
         } catch (Throwable tt) {
             if (tt instanceof ReportedException) {

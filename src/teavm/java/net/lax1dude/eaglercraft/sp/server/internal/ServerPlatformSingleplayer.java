@@ -249,6 +249,10 @@ public class ServerPlatformSingleplayer {
 		}
 	}
 
+	public static void waitForWork(int millis) {
+		immediateContinue();
+	}
+
 	public static void immediateContinue() {
 		if(singleThreadMode) {
 			PlatformRuntime.immediateContinue();

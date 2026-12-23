@@ -649,6 +649,77 @@ async function initPlatformInput(inputImports) {
 	 */
 	function updatePlatformAndSleepImpl(fpsLimit, vsync, finish) {
 		reportWindowSize();
+		const gpu = document.visibilityState === "hidden" ? null : waitForGPU();
+		if(gpu) {
+			return gpu.then(function() {
+				return nextFrame(fpsLimit, vsync, finish);
+			});
+		}
+		return nextFrame(fpsLimit, vsync, finish);
+	}
+
+	/** @type {Array} */
+	var frameFences = [];
+	var fenceContext = null;
+	var lastFrameEnd = 0.0;
+
+	/**
+	 * Never more than two frames wait for the graphics card. Nothing else makes the game wait for it: in the pause menu a
+	 * frame is quickly made but slow to draw, and every frame that wasn't drawn yet stayed in memory until it was full.
+	 * @return {Promise|null} null when there is nothing to wait for
+	 */
+	function waitForGPU() {
+		const gl = webglContext;
+		if(!gl) return null;
+		if(fenceContext !== gl) {
+			fenceContext = gl;
+			frameFences = [];
+		}
+		if(webglGLESVer < 300) {
+			// WebGL 1 can't ask how far the card is, only wait for it. That costs time, so only a slow computer does.
+			const now = performance.now();
+			if(now - lastFrameEnd > 50.0) gl.finish();
+			lastFrameEnd = now;
+			return null;
+		}
+		const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+		if(!fence) return null;
+		gl.flush();
+		frameFences.push(fence);
+		if(isGPUReady(gl)) return null;
+		return new Promise(function(resolve) {
+			const giveUpAt = performance.now() + 5000.0;
+			const check = function() {
+				if(isGPUReady(gl)) {
+					resolve();
+				}else if(gl.isContextLost() || performance.now() > giveUpAt) {
+					frameFences = [];
+					resolve();
+				}else {
+					window.setTimeout(check, 1);
+				}
+			};
+			window.setTimeout(check, 0);
+		});
+	}
+
+	/**
+	 * @return {boolean}
+	 */
+	function isGPUReady(gl) {
+		while(frameFences.length > 0 && gl.getSyncParameter(frameFences[0], gl.SYNC_STATUS) === gl.SIGNALED) {
+			gl.deleteSync(frameFences.shift());
+		}
+		return frameFences.length <= 2;
+	}
+
+	/**
+	 * @param {number} fpsLimit
+	 * @param {number} vsync
+	 * @param {number} finish
+	 * @return {Promise}
+	 */
+	function nextFrame(fpsLimit, vsync, finish) {
 		if((typeof document.visibilityState !== "string") || (document.visibilityState === "visible")) {
 			if(vsyncSupport && vsync) {
 				manualSyncTimer = 0;

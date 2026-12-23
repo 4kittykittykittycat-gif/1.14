@@ -286,6 +286,15 @@ public class EaglerMinecraftServer extends MinecraftServer {
         this.sendTPSToClient(Util.milliTime());
     }
 
+    /** How long mainLoop has nothing to do, unless a message comes */
+    public int getMillisUntilNextTick() {
+        if (isGamePaused) {
+            return 50;
+        }
+        long wait = this.localTime + 50L - Util.milliTime();
+        return wait <= 0L ? 0 : (int) Math.min(wait, 50L);
+    }
+
     private void drainScheduledTasks() {
         this.runScheduledTasks();
     }
@@ -350,7 +359,7 @@ public class EaglerMinecraftServer extends MinecraftServer {
     public void setPaused(boolean p) {
         isGamePaused = p;
         if (!p) {
-            localTime = System.currentTimeMillis();
+            localTime = Util.milliTime();
         }
     }
 

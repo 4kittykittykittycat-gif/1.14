@@ -40,6 +40,8 @@ public class SingleplayerNetworkManager extends NetworkManager {
 
 	public void connect() {
 		clearRecieveQueue();
+		// this object is used again for every world
+		clientDisconnected = false;
 		SingleplayerServerController.openLocalPlayerChannel();
 	}
 

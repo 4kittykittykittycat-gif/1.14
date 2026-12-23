@@ -26,6 +26,34 @@ function initializeServerPlatfSP(spImports) {
 
 	const serverMessageQueue = new EaglerLinkedQueue();
 
+	/** @type {function()|null} */
+	var wakeServer = null;
+
+	/**
+	 * The server sleeps until its next tick is due or a message comes. It used to ask all the time whether it is time
+	 * yet, also while the game was paused, and that kept a whole processor core busy.
+	 * @param {number} millis
+	 * @return {Promise}
+	 */
+	function waitForWorkImpl(millis) {
+		if(isTabClosingFlag || serverMessageQueue.getLength() > 0) {
+			return immediateContinueImpl();
+		}
+		return new Promise(function(resolve) {
+			const timer = setTimeout(function() {
+				wakeServer = null;
+				resolve();
+			}, millis);
+			wakeServer = function() {
+				wakeServer = null;
+				clearTimeout(timer);
+				resolve();
+			};
+		});
+	}
+
+	spImports["waitForWork"] = new WebAssembly.Suspending(waitForWorkImpl);
+
 	/**
 	 * @param {Object} o
 	 */
@@ -40,6 +68,7 @@ function initializeServerPlatfSP(spImports) {
 		
 		if(channel === "~!WASM_AUTOSAVE") {
 			isTabClosingFlag = true;
+			if(wakeServer) wakeServer();
 			return;
 		}
 		
@@ -53,6 +82,7 @@ function initializeServerPlatfSP(spImports) {
 			"data": new Uint8Array(buf),
 			"_next": null
 		});
+		if(wakeServer) wakeServer();
 	};
 
 	/**
@@ -96,4 +126,5 @@ function initializeNoServerPlatfSP(spImports) {
 	setUnsupportedFunc(spImports, serverPlatfSPName, "getNextPacket");
 	setUnsupportedFunc(spImports, serverPlatfSPName, "setCrashCallback");
 	setUnsupportedFunc(spImports, serverPlatfSPName, "isTabAboutToClose");
+	setUnsupportedFunc(spImports, serverPlatfSPName, "waitForWork");
 }
